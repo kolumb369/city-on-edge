@@ -116,7 +116,7 @@
   }
   function start() {
     var v = mode.v;
-    st = { m: 1, b: mode.b, s: 0, drain: mode.drain, hard: mode.id === "hard", shielded: null, fac: { police: v, biz: v, civ: v, opp: v, army: v, mafia: v }, rage: { police: 0, biz: 0, civ: 0, opp: 0, army: 0, mafia: 0 }, echoes: [], tranches: [], used: {}, last: null, cur: null, over: null, note: "Міський паблік: новий очільник зайняв кабінет." };
+    st = { m: 1, b: mode.b, s: 0, drain: mode.drain, hard: mode.id === "hard", shielded: null, fac: { police: v, biz: v, civ: v, opp: v, army: v, mafia: v }, rage: { police: 0, biz: 0, civ: 0, opp: 0, army: 0, mafia: 0 }, echoes: [], tranches: [], bribeCount: 0, lastBribeM: 0, safeSaved: false, used: {}, last: null, cur: null, over: null, note: "Міський паблік: новий очільник зайняв кабінет." };
     nextCard(); saveRun();
     document.getElementById("cover").hidden = true;
     document.getElementById("stage").hidden = false;
@@ -209,7 +209,15 @@
       var pool = NEWS[prevKey];
       var causeParts = []; if (hitByCard.length) causeParts.push("рішення: " + hitByCard.join(", ")); if (hitByRage.length) causeParts.push("злість: " + hitByRage.join(", ")); var causeTag = causeParts.length ? " [" + causeParts.join(" | ") + "]" : ""; st.note = aidMsg + (savedPlot ? "ЗМОВА: " + savedPlot + " дає 1 хід на порятунок!" : pool[Math.floor(Math.random() * pool.length)]) + causeTag;
       var dead = Object.keys(st.fac).find(function (k) { return st.fac[k] <= 0; });
-      if (dead) { st.over = "Бунт: " + META[dead].n; tone(110, 0.25); }
+      if (dead && st.s >= 20 && !st.safeSaved) {
+        st.s -= 20;
+        st.safeSaved = true;
+        st.fac[dead] = 18;
+        st.note = "СЕЙФ ВРЯТУВАВ: -20 МЛН із сейфа зірвали переворот " + META[dead].n + "!";
+        tone(460, 0.2);
+        st.m += 1;
+        nextCard();
+      } else if (dead) { st.over = "Бунт: " + META[dead].n; tone(110, 0.25); }
       else if (st.b <= 0) { st.over = "Казна порожня"; tone(110, 0.25); }
       else if (st.m >= 24) {
         var vals = Object.keys(st.fac).map(function (fk) { return st.fac[fk]; });
@@ -241,7 +249,7 @@
       '<button type="button" class="s-btn" id="sFx">Графіка: ' + (prefs.lowFx ? "ЕКОНОМ" : "ПОВНА") + '</button>' +
       '<button type="button" class="s-btn" id="sToSafe">У сейф +10 млн (треба 15 у казні)</button>' +
       '<button type="button" class="s-btn" id="sFromSafe">Із сейфа в казну +10 млн (сейф: ' + st.s + ')</button>' +
-      '<button type="button" class="s-btn" id="sBribe">Підкуп найслабшої фракції (-12 млн, ▲14)</button>' +
+      '<button type="button" class="s-btn" id="sBribe">Підкуп (' + (st.lastBribeM === st.m ? "вже було цього міс." : "-" + (12 + (st.bribeCount || 0) * 2) + " МЛН, ▲14") + ')</button>' +
       '<button type="button" class="s-btn" id="sSave">Зберегти й вийти в меню</button>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + [['base','Базова (війна)'],['chem','Хімпром'],['audit','ДБР / НАБУ / САП'],['aid','Транші США/ЄС']].map(function(x){ var on = (localStorage.getItem('dictator_season_v1') || 'base') === x[0]; return '<button type="button" class="s-btn" data-sn="' + x[0] + '" style="text-align:center;font-size:11.5px;' + (on ? 'outline:1px solid #d8b45a;color:#f7df99;' : '') + '">' + x[1] + (on ? ' ✓' : '') + '</button>'; }).join('') + '</div>' + '<button type="button" class="s-btn close" id="sClose">ЗАКРИТИ</button>'; box.querySelectorAll('[data-sn]').forEach(function(b){ b.onclick = function(){ localStorage.setItem('dictator_test_sub_v1','1'); localStorage.setItem('dictator_season_v1', b.dataset.sn); location.reload(); }; });
     document.getElementById("sSound").onclick = function () { prefs.sound = !prefs.sound; savePrefs(); openSheet(); };
@@ -250,10 +258,23 @@
     document.getElementById("sToSafe").onclick = function () { if (st.b >= 15) { st.b -= 10; st.s += 10; st.note = "У сейф сховано 10 млн."; tone(520, 0.09); saveRun(); render(); } openSheet(); };
     document.getElementById("sFromSafe").onclick = function () { if (st.s >= 10) { st.s -= 10; st.b += 10; st.note = "Із сейфа повернуто 10 млн у казну."; tone(440, 0.09); saveRun(); render(); } openSheet(); };
     document.getElementById("sBribe").onclick = function () {
-      if (st.b >= 12) {
+      var cost = 12 + (st.bribeCount || 0) * 2;
+      if (st.lastBribeM === st.m) {
+        st.note = "Ліміт: лише 1 підкуп на місяць.";
+        render();
+        openSheet();
+        return;
+      }
+      if (st.b >= cost) {
         var low = Object.keys(st.fac).sort(function (a, b) { return st.fac[a] - st.fac[b]; })[0];
-        st.b -= 12; st.fac[low] = clamp(st.fac[low] + 14);
-        st.note = "Підкуп: " + META[low].n + " ▲14."; tone(480, 0.09); saveRun(); render();
+        st.b -= cost;
+        st.bribeCount = (st.bribeCount || 0) + 1;
+        st.lastBribeM = st.m;
+        st.fac[low] = clamp(st.fac[low] + 14);
+        st.note = "Підкуп (-" + cost + " МЛН): " + META[low].n + " ▲14.";
+        tone(480, 0.09);
+        saveRun();
+        render();
       }
       openSheet();
     };
