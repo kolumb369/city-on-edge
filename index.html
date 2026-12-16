@@ -3,130 +3,152 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Місто на Межі</title>
+  <title>Місто на Межі — Симулятор Мера</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 12px; font-family: system-ui, -apple-system, sans-serif; background: #091022; color: #f8fafc; transition: background 0.4s ease; }
+    body { margin: 0; padding: 12px; font-family: system-ui, -apple-system, sans-serif; background: #091022; color: #f8fafc; transition: background 0.35s; }
     body.night { background: #160a10; }
     .wrap { max-width: 480px; margin: 0 auto; }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
-    .pill { background: #1e293b; border: 1px solid #334155; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; }
-    .tools { display: flex; gap: 6px; }
+    .pill { background: #1e293b; border: 1px solid #334155; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700; }
     .mini-btn { padding: 6px 10px; font-size: 12px; background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; font-weight: 600; }
-    .scene { border-radius: 14px; overflow: hidden; border: 1px solid #334155; margin-bottom: 8px; background: #0f172a; }
-    body.night .scene { border-color: #7f1d1d; }
-    .scene svg { display: block; width: 100%; height: 128px; }
-    .beam { transform-origin: bottom center; animation: sweep 4.5s ease-in-out infinite alternate; }
-    @keyframes sweep { from { transform: rotate(-18deg); } to { transform: rotate(22deg); } }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
-    .factions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 10px; }
-    .meter { background: #162033; border: 1px solid #334155; border-radius: 10px; padding: 6px 4px; text-align: center; font-size: 11px; }
-    .meter b { display: block; font-size: 14px; margin: 2px 0; }
-    .bar { height: 5px; background: #0f172a; border-radius: 99px; overflow: hidden; }
+    .panel { background: #131c31; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 8px; }
+    body.night .panel { background: #241117; border-color: #7f1d1d; }
+    h1 { font-size: 19px; margin: 0 0 4px; }
+    .sub { font-size: 13px; color: #94a3b8; margin: 0 0 10px; }
+    .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .opt-grid.three { grid-template-columns: repeat(3, 1fr); }
+    .pick { padding: 9px 8px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; text-align: left; font-size: 12px; line-height: 1.3; }
+    .pick b { display: block; font-size: 13px; margin-bottom: 2px; color: #f8fafc; }
+    .pick.active { border-color: #38bdf8; background: #172554; }
+    .primary { width: 100%; padding: 13px; border-radius: 10px; border: 0; background: #2563eb; color: #fff; font-size: 15px; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 6px; }
+    .factions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 8px; }
+    .meter { background: #162033; border: 1px solid #334155; border-radius: 9px; padding: 5px 3px; text-align: center; font-size: 10.5px; }
+    .meter b { display: block; font-size: 13px; margin: 1px 0; }
+    .bar { height: 4px; background: #0f172a; border-radius: 99px; overflow: hidden; }
     .bar > i { display: block; height: 100%; background: #38bdf8; transition: width 0.25s; }
     .bar.low > i { background: #ef4444; }
-    .card { background: #131c31; border: 1px solid #334155; border-radius: 14px; padding: 15px; min-height: 175px; display: flex; flex-direction: column; justify-content: space-between; animation: pop 0.22s ease; }
-    @keyframes pop { from { opacity: 0.4; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    body.night .card { background: #241117; border-color: #7f1d1d; }
-    .who-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .badge-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff; flex-shrink: 0; }
-    .who { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #93c5fd; font-weight: 700; }
-    .text { font-size: 15.5px; line-height: 1.45; margin-bottom: 14px; }
-    .btns { display: grid; gap: 8px; }
-    button.choice { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; font-size: 14.5px; font-weight: 600; text-align: left; }
-    button.choice:active { transform: scale(0.99); }
-    .feed { margin-top: 8px; background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #cbd5e1; min-height: 42px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .tab { padding: 8px; border-radius: 9px; border: 1px solid #334155; background: #0f172a; color: #94a3b8; font-size: 12px; font-weight: 700; }
+    .tab.active { background: #1e293b; color: #f8fafc; border-color: #38bdf8; }
+    .char-row { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+    .portrait { width: 68px; height: 68px; border-radius: 12px; overflow: hidden; border: 1px solid #475569; background: #0f172a; flex-shrink: 0; }
+    .portrait img, .portrait svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .char-name { font-size: 14px; font-weight: 700; color: #f8fafc; }
+    .char-role { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #93c5fd; margin-top: 2px; }
+    .text { font-size: 15px; line-height: 1.45; margin-bottom: 12px; }
+    .btns { display: grid; gap: 7px; }
+    button.choice { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; font-size: 14px; font-weight: 600; text-align: left; }
+    button.choice small { display: block; color: #94a3b8; font-weight: 400; font-size: 11.5px; margin-top: 2px; }
+    button.choice:disabled { opacity: 0.45; }
+    .feed { margin-top: 6px; background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 9px 11px; font-size: 12.5px; color: #cbd5e1; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
-      <div class="pill" id="dayLabel">День 1 • День</div>
-      <div class="tools">
-        <button class="mini-btn" id="sndToggle">SFX</button>
-        <button class="mini-btn" id="langToggle">EN</button>
-      </div>
+      <div class="pill" id="topLabel">Вступ на посаду мера</div>
+      <button class="mini-btn" id="langToggle">EN</button>
     </div>
-    <div class="scene" id="sceneBox"></div>
-    <div class="grid" id="resources"></div>
-    <div class="factions" id="factions"></div>
-    <div class="card" id="cardBox"></div>
-    <div class="feed" id="feedBox"></div>
+    <div id="setupView" class="panel"></div>
+    <div id="gameView" hidden>
+      <div class="grid" id="resources"></div>
+      <div class="factions" id="factions"></div>
+      <div class="tabs" id="tabBar"></div>
+      <div class="panel" id="mainPanel"></div>
+      <div class="feed" id="feedBox"></div>
+    </div>
   </div>
   <script>
-    const UI = {
-      uk: { day: "День", phaseDay: "День", phaseNight: "Нічна тривога", toggle: "EN", res: { energy: "Мережа", fuel: "Пальне", ad: "ППО" }, fac: { mil: "ППО", eng: "Світло", civ: "Громада", vol: "Волонт.", pol: "ДСНС" }, startFeed: "Місто тримається. Кожне рішення має ціну.", overTitle: "Критичний збій", survived: "Витримано днів", restart: "Почати заново" },
-      en: { day: "Day", phaseDay: "Day", phaseNight: "Night Alert", toggle: "UA", res: { energy: "Grid", fuel: "Fuel", ad: "Air Def" }, fac: { mil: "Def", eng: "Grid", civ: "Public", vol: "Vol.", pol: "Rescue" }, startFeed: "The city holds. Every choice carries a cost.", overTitle: "Critical Failure", survived: "Days survived", restart: "Play again" }
+    const CITIES = [
+      { id: "khm", name: { uk: "Хмельницький", en: "Khmelnytskyi" }, info: { uk: "Західний вузол • +12 Пальне", en: "Western hub • +12 Fuel" }, res: { energy: 65, fuel: 77, ad: 65, budget: 70 } },
+      { id: "kyiv", name: { uk: "Київ", en: "Kyiv" }, info: { uk: "Столиця • +14 ППО, +10 Бюджет", en: "Capital • +14 Air Def, +10 Budget" }, res: { energy: 60, fuel: 62, ad: 79, budget: 80 } },
+      { id: "lviv", name: { uk: "Львів", en: "Lviv" }, info: { uk: "Тил і логістика • +12 Бюджет", en: "Logistics hub • +12 Budget" }, res: { energy: 70, fuel: 68, ad: 62, budget: 82 } },
+      { id: "kharkiv", name: { uk: "Харків", en: "Kharkiv" }, info: { uk: "Форпост • +15 ППО, -8 Мережа", en: "Frontline hub • +15 Air Def, -8 Grid" }, res: { energy: 57, fuel: 64, ad: 80, budget: 64 } }
+    ];
+    const MAYORS = [
+      { id: "eng", name: { uk: "Інженер мереж", en: "Grid Engineer" }, info: { uk: "+12 Світло, дешевший ремонт", en: "+12 Grid faction, cheaper repairs" }, fac: { eng: 12, civ: 4 } },
+      { id: "vol", name: { uk: "Координатор тилу", en: "Logistics Lead" }, info: { uk: "+12 Волонтери і ППО", en: "+12 Volunteers & Air Def" }, fac: { vol: 12, mil: 8 } },
+      { id: "econ", name: { uk: "Кризовий фінансист", en: "Crisis Economist" }, info: { uk: "+15 Бюджет на старті", en: "+15 Starting Budget" }, budget: 15, fac: { civ: 5 } }
+    ];
+    const DIFFS = [
+      { id: "easy", name: { uk: "Спокійно", en: "Standard" }, drain: 2 },
+      { id: "mid", name: { uk: "Напруга", en: "Crisis" }, drain: 4 },
+      { id: "hard", name: { uk: "Зима на межі", en: "Hard Winter" }, drain: 7 }
+    ];
+    const CHARS = {
+      mil: { file: "assets/mil.webp", bg: "#1e3a8a", accent: "#93c5fd", name: { uk: "Полк. Олександр Громов", en: "Col. Oleksandr Hromov" }, role: { uk: "Сектор ППО", en: "Air Defense Sector" } },
+      eng: { file: "assets/eng.webp", bg: "#78350f", accent: "#fcd34d", name: { uk: "Ірина Ковальчук", en: "Iryna Kovalchuk" }, role: { uk: "Головна диспетчерка", en: "Chief Grid Dispatcher" } },
+      civ: { file: "assets/civ.webp", bg: "#115e59", accent: "#5eead4", name: { uk: "Тарас Мельник", en: "Taras Melnyk" }, role: { uk: "Рада мікрорайонів", en: "District Council" } },
+      vol: { file: "assets/vol.webp", bg: "#4c1d95", accent: "#c4b5fd", name: { uk: "Олена Савченко", en: "Olena Savchenko" }, role: { uk: "Волонтерський штаб", en: "Volunteer HQ" } },
+      pol: { file: "assets/pol.webp", bg: "#7f1d1d", accent: "#fca5a5", name: { uk: "Майор Віктор Бондар", en: "Maj. Viktor Bondar" }, role: { uk: "ДСНС та патруль", en: "Rescue & Patrol" } }
     };
-    const FAC_META = {
-      mil: { color: "#1d4ed8", tag: "ППО" },
-      eng: { color: "#d97706", tag: "кВт" },
-      civ: { color: "#0f766e", tag: "ДІМ" },
-      vol: { color: "#6d28d9", tag: "ВОЛ" },
-      pol: { color: "#b91c1c", tag: "101" }
+    const DECREES = [
+      { id: "gen_buy", cost: 18, name: { uk: "Закупити генератори для лікарень", en: "Buy hospital generators" }, desc: { uk: "+14 Мережа, +10 Громада", en: "+14 Grid, +10 Public" }, eff: { energy: 14, civ: 10 } },
+      { id: "fuel_convoy", cost: 16, name: { uk: "Замовити автоцистерну дизеля", en: "Order diesel tanker" }, desc: { uk: "+20 Пальне, +6 ДСНС", en: "+20 Fuel, +6 Rescue" }, eff: { fuel: 20, pol: 6 } },
+      { id: "mobile_groups", cost: 20, name: { uk: "Прожектори і тепловізори для ППО", en: "Searchlights & optics for Air Def" }, desc: { uk: "+16 ППО, +10 Військові", en: "+16 Air Def, +10 Def" }, eff: { ad: 16, mil: 10 } },
+      { id: "repair_bonus", cost: 14, name: { uk: "Подвійна зміна ремонтних бригад", en: "Double shift for repair crews" }, desc: { uk: "+10 Мережа, +14 Світло", en: "+10 Grid, +14 Grid crew" }, eff: { energy: 10, eng: 14 } }
+    ];
+    const UI = {
+      uk: { setupTitle: "Присяга мера", setupSub: "Оберіть місто, профіль керівника та складність", cityLbl: "Місто", mayorLbl: "Ваш профіль", diffLbl: "Складність", startBtn: "Заступити на посаду", day: "День", phaseDay: "День", phaseNight: "Ніч", res: { energy: "Мережа", fuel: "Пальне", ad: "ППО", budget: "Бюджет" }, fac: { mil: "ППО", eng: "Світло", civ: "Громада", vol: "Волонт.", pol: "ДСНС" }, tabs: { event: "Аудієнція", decrees: "Укази", policy: "Податки" }, taxTitle: "Місцевий податок і тарифи", taxHint: "Вищий податок щодня поповнює бюджет, але знижує довіру громади.", overTitle: "Відставка / Збій", survived: "Днів на посаді", restart: "Нові вибори", noMoney: "Недостатньо бюджету", decreeDone: "Указ підписано" },
+      en: { setupTitle: "Mayor's Oath", setupSub: "Pick your city, leadership profile, and difficulty", cityLbl: "City", mayorLbl: "Profile", diffLbl: "Difficulty", startBtn: "Take Office", day: "Day", phaseDay: "Day", phaseNight: "Night", res: { energy: "Grid", fuel: "Fuel", ad: "Air Def", budget: "Budget" }, fac: { mil: "Def", eng: "Grid", civ: "Public", vol: "Vol.", pol: "Rescue" }, tabs: { event: "Briefing", decrees: "Decrees", policy: "Taxes" }, taxTitle: "Local Tax & Tariff Rate", taxHint: "Higher tax adds daily budget but reduces public trust.", overTitle: "Term Ended", survived: "Days in office", restart: "New Election", noMoney: "Not enough budget", decreeDone: "Decree signed" }
     };
     let deck = { events: [], delayed: {} };
     let lang = navigator.language.toLowerCase().startsWith("uk") ? "uk" : "en";
-    let sfx = true;
-    let state;
+    let sel = { city: "khm", mayor: "eng", diff: "mid" };
+    let state = null;
 
-    function clickTone(freq) {
-      if (!sfx) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(); osc.stop(ctx.currentTime + 0.09);
-      } catch {}
+    function clamp(v) { return Math.max(0, Math.min(100, Math.round(v))); }
+    function svgAvatar(key) {
+      const c = CHARS[key] || CHARS.civ;
+      return `<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="${c.bg}"/><circle cx="40" cy="30" r="14" fill="#f1c27d"/><path d="M16 78c3-18 14-24 24-24s21 6 24 24" fill="#0f172a"/><path d="M26 26c2-11 26-11 28 0-4-4-24-4-28 0z" fill="#1e293b"/><rect x="20" y="64" width="40" height="4" rx="2" fill="${c.accent}"/></svg>`;
     }
-
-    function drawCity() {
-      const litRatio = state.res.energy / 100;
-      const skyTop = state.night ? "#1a0912" : "#0b2244";
-      const skyBot = state.night ? "#3b0f1e" : "#1e3a5f";
-      const buildings = [, [62, 40, 48, 88], [116, 66, 38, 62],
-, [228, 52, 46, 76], [284, 44, 48, 84], [340, 62, 46, 66]
-      ];
-      let wins = "";
-      buildings.forEach(([x, y, w, h], idx) => {
-        for (let wy = y + 8; wy < 118; wy += 12) {
-          for (let wx = x + 6; wx < x + w - 8; wx += 11) {
-            const hash = ((wx * 7 + wy * 13 + idx * 17 + state.day * 5) % 100) / 100;
-            const on = hash < litRatio;
-            wins += `<rect x="${wx}" y="${wy}" width="6" height="6" rx="1" fill="${on ? "#fde047" : "#0f172a"}" opacity="${on ? 0.92 : 0.75}" />`;
-          }
-        }
-      });
-      const beams = state.night ? `
-        <polygon class="beam" points="95,128 38,0 128,0" fill="rgba(254,240,138,0.14)" />
-        <polygon class="beam" style="animation-delay:-2s" points="295,128 245,0 345,0" fill="rgba(254,240,138,0.12)" />
-      ` : "";
-      document.getElementById("sceneBox").innerHTML = `
-        <svg viewBox="0 0 400 128" preserveAspectRatio="xMidYMid slice">
-          <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${skyTop}"/><stop offset="100%" stop-color="${skyBot}"/></linearGradient></defs>
-          <rect width="400" height="128" fill="url(#sky)"/>
-          ${beams}
-          <circle cx="348" cy="26" r="${state.night ? 10 : 14}" fill="${state.night ? "#fca5a5" : "#fef08a"}" opacity="0.85"/>
-          ${buildings.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#0b1220" stroke="#1e293b"/>`).join("")}
-          ${wins}
-          <rect x="0" y="122" width="400" height="6" fill="#050811"/>
-        </svg>`;
+    function renderPortrait(key) {
+      const c = CHARS[key] || CHARS.civ;
+      const fallback = encodeURIComponent(svgAvatar(key));
+      return `<div class="portrait"><img src="${c.file}" alt="${c.name[lang]}" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,${fallback}'" /></div>`;
     }
-
-    function resetGame() {
-      state = { day: 1, night: false, res: { energy: 65, fuel: 65, ad: 65 }, fac: { mil: 60, eng: 60, civ: 60, vol: 60, pol: 60 }, queue: [], feed: UI[lang].startFeed, over: null, current: null, lastId: "" };
+    function renderSetup() {
+      const t = UI[lang];
+      document.getElementById("langToggle").textContent = lang === "uk" ? "EN" : "UA";
+      document.getElementById("topLabel").textContent = t.setupTitle;
+      document.getElementById("setupView").hidden = false;
+      document.getElementById("gameView").hidden = true;
+      document.getElementById("setupView").innerHTML = `
+        <h1>${t.setupTitle}</h1>
+        <p class="sub">${t.setupSub}</p>
+        <div class="sub" style="margin-bottom:4px"><b>${t.cityLbl}</b></div>
+        <div class="opt-grid">${CITIES.map((c) => `<button class="pick ${sel.city === c.id ? "active" : ""}" data-city="${c.id}"><b>${c.name[lang]}</b>${c.info[lang]}</button>`).join("")}</div>
+        <div class="sub" style="margin-bottom:4px"><b>${t.mayorLbl}</b></div>
+        <div class="opt-grid">${MAYORS.map((m) => `<button class="pick ${sel.mayor === m.id ? "active" : ""}" data-mayor="${m.id}"><b>${m.name[lang]}</b>${m.info[lang]}</button>`).join("")}</div>
+        <div class="sub" style="margin-bottom:4px"><b>${t.diffLbl}</b></div>
+        <div class="opt-grid three">${DIFFS.map((d) => `<button class="pick ${sel.diff === d.id ? "active" : ""}" data-diff="${d.id}"><b>${d.name[lang]}</b></button>`).join("")}</div>
+        <button class="primary" id="startBtn">${t.startBtn}</button>`;
+      document.querySelectorAll("[data-city]").forEach((b) => b.onclick = () => { sel.city = b.dataset.city; renderSetup(); });
+      document.querySelectorAll("[data-mayor]").forEach((b) => b.onclick = () => { sel.mayor = b.dataset.mayor; renderSetup(); });
+      document.querySelectorAll("[data-diff]").forEach((b) => b.onclick = () => { sel.diff = b.dataset.diff; renderSetup(); });
+      document.getElementById("startBtn").onclick = startGame;
+    }
+    function startGame() {
+      const city = CITIES.find((c) => c.id === sel.city);
+      const mayor = MAYORS.find((m) => m.id === sel.mayor);
+      const diff = DIFFS.find((d) => d.id === sel.diff);
+      state = {
+        city, diff, day: 1, night: false, tab: "event", tax: 10,
+        res: { ...city.res, budget: clamp(city.res.budget + (mayor.budget || 0)) },
+        fac: { mil: 60, eng: 60, civ: 60, vol: 60, pol: 60 },
+        queue: [], over: null, current: null, lastId: "",
+        feed: `${city.name[lang]} — ${mayor.name[lang]}`
+      };
+      if (mayor.fac) for (const [k, v] of Object.entries(mayor.fac)) state.fac[k] = clamp(state.fac[k] + v);
       pickNext();
-      render();
+      renderGame();
     }
-    function clamp(v) { return Math.max(0, Math.min(100, v)); }
     function pickNext() {
       const dueIdx = state.queue.findIndex((q) => q.day <= state.day);
-      if (dueIdx !== -1 && !state.night) {
+      if (dueIdx !== -1 && !state.night && deck.delayed[state.queue[dueIdx].id]) {
         state.current = deck.delayed[state.queue.splice(dueIdx, 1)[0].id];
         return;
       }
@@ -136,8 +158,16 @@
       state.current = list[Math.floor(Math.random() * list.length)];
       state.lastId = state.current.id;
     }
+    function checkEnd() {
+      const t = UI[lang];
+      const badRes = Object.entries(state.res).find(([, v]) => v <= 0);
+      const badFac = Object.entries(state.fac).find(([, v]) => v <= 0);
+      if (badRes || badFac) {
+        const key = (badRes || badFac)[0];
+        state.over = t.res[key] || t.fac[key];
+      }
+    }
     function choose(side) {
-      clickTone(side === "yes" ? 420 : 300);
       const opt = state.current[side];
       for (const [k, delta] of Object.entries(opt.eff)) {
         if (k in state.res) state.res[k] = clamp(state.res[k] + delta);
@@ -145,48 +175,71 @@
       }
       if (opt.delay) state.queue.push({ day: state.day + opt.delay.inDays, id: opt.delay.id });
       state.feed = opt.log[lang];
-      const zeroRes = Object.entries(state.res).find(([, v]) => v <= 0);
-      const zeroFac = Object.entries(state.fac).find(([, v]) => v <= 0);
-      if (zeroRes || zeroFac) {
-        const key = (zeroRes || zeroFac)[0];
-        state.over = UI[lang].res[key] || UI[lang].fac[key];
-        render();
-        return;
+      if (state.night) {
+        state.night = false;
+        state.day += 1;
+        state.res.energy = clamp(state.res.energy - state.diff.drain);
+        state.res.budget = clamp(state.res.budget + Math.round((state.tax - 5) * 0.8));
+        if (state.tax >= 15) state.fac.civ = clamp(state.fac.civ - 4);
+        if (state.tax <= 5) state.fac.civ = clamp(state.fac.civ + 3);
+      } else {
+        state.night = true;
       }
-      if (state.night) { state.night = false; state.day += 1; }
-      else { state.night = true; if (navigator.vibrate) navigator.vibrate(70); }
-      pickNext();
-      render();
+      checkEnd();
+      if (!state.over) pickNext();
+      renderGame();
+    }
+    function signDecree(id) {
+      const d = DECREES.find((x) => x.id === id);
+      if (state.res.budget < d.cost) { state.feed = UI[lang].noMoney; renderGame(); return; }
+      state.res.budget = clamp(state.res.budget - d.cost);
+      for (const [k, v] of Object.entries(d.eff)) {
+        if (k in state.res) state.res[k] = clamp(state.res[k] + v);
+        if (k in state.fac) state.fac[k] = clamp(state.fac[k] + v);
+      }
+      state.feed = `${UI[lang].decreeDone}: ${d.name[lang]}`;
+      renderGame();
     }
     function renderMeters(id, data, labels) {
       document.getElementById(id).innerHTML = Object.entries(data).map(([k, v]) => `<div class="meter"><span>${labels[k]}</span><b>${v}</b><div class="bar ${v <= 25 ? "low" : ""}"><i style="width:${v}%"></i></div></div>`).join("");
     }
-    function render() {
+    function renderGame() {
       const t = UI[lang];
       document.documentElement.lang = lang;
       document.body.classList.toggle("night", state.night);
-      document.getElementById("langToggle").textContent = t.toggle;
-      document.getElementById("sndToggle").textContent = sfx ? "SFX" : "MUTE";
-      document.getElementById("dayLabel").textContent = `${t.day} ${state.day} • ${state.night ? t.phaseNight : t.phaseDay}`;
-      drawCity();
+      document.getElementById("langToggle").textContent = lang === "uk" ? "EN" : "UA";
+      document.getElementById("topLabel").textContent = `${state.city.name[lang]} • ${t.day} ${state.day} (${state.night ? t.phaseNight : t.phaseDay})`;
+      document.getElementById("setupView").hidden = true;
+      document.getElementById("gameView").hidden = false;
       renderMeters("resources", state.res, t.res);
       renderMeters("factions", state.fac, t.fac);
       document.getElementById("feedBox").textContent = state.feed;
-      const card = document.getElementById("cardBox");
+      document.getElementById("tabBar").innerHTML = ["event", "decrees", "policy"].map((k) => `<button class="tab ${state.tab === k ? "active" : ""}" data-tab="${k}">${t.tabs[k]}</button>`).join("");
+      document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { state.tab = b.dataset.tab; renderGame(); });
+      const box = document.getElementById("mainPanel");
       if (state.over) {
-        card.innerHTML = `<div><div class="who">${t.overTitle}: ${state.over}</div><div class="text">${t.survived}: <b>${state.day}</b></div></div><button class="choice" id="restartBtn">${t.restart}</button>`;
-        document.getElementById("restartBtn").onclick = resetGame;
+        box.innerHTML = `<h1>${t.overTitle}: ${state.over}</h1><p class="sub">${t.survived}: <b>${state.day}</b></p><button class="primary" id="reBtn">${t.restart}</button>`;
+        document.getElementById("reBtn").onclick = () => { state = null; renderSetup(); };
+        return;
+      }
+      if (state.tab === "decrees") {
+        box.innerHTML = `<div class="btns">${DECREES.map((d) => `<button class="choice" data-dec="${d.id}" ${state.res.budget < d.cost ? "disabled" : ""}>${d.name[lang]} (${d.cost})<small>${d.desc[lang]}</small></button>`).join("")}</div>`;
+        document.querySelectorAll("[data-dec]").forEach((b) => b.onclick = () => signDecree(b.dataset.dec));
+        return;
+      }
+      if (state.tab === "policy") {
+        box.innerHTML = `<h1>${t.taxTitle}: ${state.tax}%</h1><p class="sub">${t.taxHint}</p><div class="opt-grid three">${[5, 10, 18].map((r) => `<button class="pick ${state.tax === r ? "active" : ""}" data-tax="${r}"><b>${r}%</b>+${Math.round((r - 5) * 0.8)} / ${t.day}</button>`).join("")}</div>`;
+        document.querySelectorAll("[data-tax]").forEach((b) => b.onclick = () => { state.tax = Number(b.dataset.tax); renderGame(); });
         return;
       }
       const ev = state.current;
-      const meta = FAC_META[ev.faction] || { color: "#334155", tag: "!" };
-      card.innerHTML = `<div><div class="who-row"><div class="badge-ico" style="background:${meta.color}">${meta.tag}</div><div class="who">${t.fac[ev.faction]}</div></div><div class="text">${ev.text[lang]}</div></div><div class="btns"><button class="choice" id="yesBtn">${ev.yes.label[lang]}</button><button class="choice" id="noBtn">${ev.no.label[lang]}</button></div>`;
+      const ch = CHARS[ev.faction] || CHARS.civ;
+      box.innerHTML = `<div class="char-row">${renderPortrait(ev.faction)}<div><div class="char-name">${ch.name[lang]}</div><div class="char-role">${ch.role[lang]}</div></div></div><div class="text">${ev.text[lang]}</div><div class="btns"><button class="choice" id="yesBtn">${ev.yes.label[lang]}</button><button class="choice" id="noBtn">${ev.no.label[lang]}</button></div>`;
       document.getElementById("yesBtn").onclick = () => choose("yes");
       document.getElementById("noBtn").onclick = () => choose("no");
     }
-    document.getElementById("langToggle").onclick = () => { lang = lang === "uk" ? "en" : "uk"; render(); };
-    document.getElementById("sndToggle").onclick = () => { sfx = !sfx; render(); };
-    fetch("./events.json").then((r) => r.json()).then((data) => { deck = data; resetGame(); });
+    document.getElementById("langToggle").onclick = () => { lang = lang === "uk" ? "en" : "uk"; state ? renderGame() : renderSetup(); };
+    fetch("./events.json").then((r) => r.json()).then((d) => { deck = d; renderSetup(); });
   </script>
 </body>
 </html>
