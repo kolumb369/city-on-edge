@@ -36,7 +36,7 @@
       else localStorage.removeItem(SAVE_KEY);
     } catch (e) {}
   }
-  function tone(freq, dur) {
+  function tone(freq, dur) { return;
     if (!prefs.sound) return;
     try {
       var ctx = new (window.AudioContext || window.webkitAudioContext)();
