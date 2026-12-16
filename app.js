@@ -1,4 +1,5 @@
 (function () {
+  var SAVE_KEY = "dictator_save_v2", PREF_KEY = "dictator_prefs_v2";
   var META = {
     police: { n: "Поліція", c: "#38bdf8", img: "assets/police.webp" },
     biz:    { n: "Бізнес",  c: "#fbbf24", img: "assets/biz.webp" },
@@ -7,25 +8,65 @@
     army:   { n: "Армія",   c: "#a3e635", img: "assets/army.webp" },
     mafia:  { n: "Бандити", c: "#f87171", img: "assets/mafia.webp" }
   };
-  var MODES = [
-    { id: "soft", t: "М’який", v: 65, b: 75 },
-    { id: "std",  t: "Класика", v: 55, b: 60 },
-    { id: "hard", t: "Жорсткий", v: 45, b: 50 }
-  ];
-  var FALLBACK = {
-    police: [{ q: "Поліція просить бюджет на нічні патрулі.", yes: { t: "Виділити", e: { police: 14, budget: -12, civ: -6 } }, no: { t: "Відмовити", e: { police: -12, mafia: 8 } } }],
-    biz:    [{ q: "Бізнес пропонує аванс за пільги для складів.", yes: { t: "Погодитись", e: { biz: 14, budget: 20, civ: -8 } }, no: { t: "Відмовити", e: { biz: -12, civ: 8 } } }],
-    civ:    [{ q: "Громада вимагає заморозити тарифи.", yes: { t: "Заморозити", e: { civ: 15, budget: -14 } }, no: { t: "Підняти", e: { civ: -14, budget: 12 } } }],
-    opp:    [{ q: "Опозиція вимагає прямий ефір щотижня.", yes: { t: "Дозволити", e: { opp: 14, civ: 6, mafia: -8 } }, no: { t: "Заборонити", e: { opp: -14, police: 6 } } }],
-    army:   [{ q: "Армія просить рації та генератори.", yes: { t: "Оплатити", e: { army: 15, budget: -14 } }, no: { t: "Урізати", e: { army: -15, budget: 5 } } }],
-    mafia:  [{ q: "Бандити платять за пропуск нічних фур.", yes: { t: "Взяти частку", e: { mafia: 16, budget: 20, police: -12 } }, no: { t: "Відмовити", e: { mafia: -15, police: 10 } } }]
+  var NEWS = {
+    police: ["Патрулі отримали нові маячки — двори затихли.", "Управління звітує про порядок, водії перевіряють документи."],
+    biz:    ["Бізнес домовився швидше, ніж зібрався виконком.", "Склади на околиці працюють у дві зміни без вихідних."],
+    civ:    ["Міський чат сперечається, але черги біля мерії менші.", "Комунальники пообіцяли вийти на лінію до ранку."],
+    opp:    ["Опозиція показала нову папку з кошторисами в ефірі.", "У залі міськради шумно, але регламент вистояв."],
+    army:   ["Колони забезпечення пройшли містом за графіком.", "Гарнізон отримав резервне живлення до вечора."],
+    mafia:  ["Нічні фури знову проїхали об’їзною без зупинки.", "На оптовому ринку змінилась охорона, цінники мовчать."]
   };
-  var deck = FALLBACK, mode = MODES[1], st = null, busy = false;
+  var MODES = [
+    { id: "soft", t: "М’який", v: 60, b: 68, drain: 0 },
+    { id: "std",  t: "Класика", v: 52, b: 54, drain: 1 },
+    { id: "hard", t: "Жорсткий", v: 44, b: 44, drain: 2 }
+  ];
+  var deck = {}, mode = MODES[1], st = null, busy = false;
+  var prefs = { sound: true, advisor: true, lowFx: false };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) {}
   var clamp = function (x) { return Math.max(0, Math.min(100, x)); };
 
+  function savePrefs() {
+    document.body.classList.toggle("low-fx", prefs.lowFx);
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+  function saveRun() {
+    try {
+      if (st && !st.over) localStorage.setItem(SAVE_KEY, JSON.stringify(st));
+      else localStorage.removeItem(SAVE_KEY);
+    } catch (e) {}
+  }
+  function tone(freq, dur) {
+    if (!prefs.sound) return;
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.08, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
+    } catch (e) {}
+  }
+  function hintLine(eff) {
+    return Object.keys(eff).map(function (k) {
+      var d = eff[k], ar = d > 0 ? "▲" : "▼";
+      if (k === "budget") return "Казна " + ar + Math.abs(d);
+      var showNum = st.fac[k] >= 45 ? Math.abs(d) : "?";
+      return META[k].n + " " + ar + showNum;
+    }).join(" · ");
+  }
   function renderCover() {
+    savePrefs();
     document.getElementById("cover").hidden = false;
     document.getElementById("stage").hidden = true;
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) {}
+    var cont = document.getElementById("contBtn");
+    cont.hidden = !(saved && !saved.over && saved.cur);
+    if (!cont.hidden) {
+      cont.textContent = "ПРОДОВЖИТИ (МІС. " + saved.m + ")";
+      cont.onclick = function () { st = saved; document.getElementById("cover").hidden = true; document.getElementById("stage").hidden = false; render(); };
+    }
     var row = document.getElementById("modeRow");
     row.innerHTML = MODES.map(function (m) {
       return '<button type="button" class="mode-btn ' + (m.id === mode.id ? "on" : "") + '" data-m="' + m.id + '">' + m.t + '</button>';
@@ -35,11 +76,11 @@
     });
     document.getElementById("playBtn").onclick = start;
   }
-
   function nextCard(forcedKey) {
     var keys = Object.keys(META).filter(function (k) { return k !== st.last; });
     var k = forcedKey && forcedKey !== st.last ? forcedKey : keys[Math.floor(Math.random() * keys.length)];
-    var list = (deck[k] && deck[k].length) ? deck[k] : FALLBACK[k];
+    var list = deck[k] || [];
+    if (!list.length) return;
     if (!st.used[k]) st.used[k] = [];
     var pool = list.map(function (_, i) { return i; }).filter(function (i) { return st.used[k].indexOf(i) === -1; });
     if (!pool.length) { st.used[k] = []; pool = list.map(function (_, i) { return i; }); }
@@ -48,44 +89,74 @@
     st.last = k;
     st.cur = { k: k, item: list[idx] };
   }
-
   function start() {
     var v = mode.v;
-    st = { m: 1, b: mode.b, s: 0, fac: { police: v, biz: v, civ: v, opp: v, army: v, mafia: v }, used: {}, last: null, cur: null, over: null, note: "Свайпніть картку або оберіть дію" };
-    nextCard();
+    st = { m: 1, b: mode.b, s: 0, drain: mode.drain, shielded: null, fac: { police: v, biz: v, civ: v, opp: v, army: v, mafia: v }, used: {}, last: null, cur: null, over: null, note: "Міський паблік: новий очільник зайняв кабінет." };
+    nextCard(); saveRun();
     document.getElementById("cover").hidden = true;
     document.getElementById("stage").hidden = false;
     render();
   }
-
   function preview(side) {
     var eff = side && st.cur ? st.cur.item[side].e : {};
-    document.querySelectorAll(".meter").forEach(function (el) {
-      el.classList.toggle("hit", Boolean(eff[el.dataset.k]));
-    });
+    document.querySelectorAll(".meter").forEach(function (el) { el.classList.toggle("hit", Boolean(eff[el.dataset.k])); });
   }
-
   function commit(side) {
     if (busy || st.over || !st.cur) return;
     busy = true;
+    tone(side === "yes" ? 390 : 210, 0.11);
     var stamp = document.getElementById("stampEl");
     if (stamp) { stamp.className = "stamp " + side; stamp.textContent = side === "yes" ? "ТАК" : "НІ"; }
-    if (navigator.vibrate) navigator.vibrate(25);
+    if (navigator.vibrate) navigator.vibrate(28);
     setTimeout(function () {
-      var eff = st.cur.item[side].e;
+      var prevKey = st.cur.k, eff = st.cur.item[side].e, savedPlot = null;
       Object.keys(eff).forEach(function (k) {
         if (k === "budget") st.b = Math.max(0, st.b + eff[k]);
-        else if (k in st.fac) st.fac[k] = clamp(st.fac[k] + eff[k]);
+        else if (k in st.fac) {
+          var nv = st.fac[k] + eff[k];
+          if (st.fac[k] <= 16 && nv <= 0 && st.shielded !== k) { st.fac[k] = 1; st.shielded = k; savedPlot = META[k].n; }
+          else { st.fac[k] = clamp(nv); if (st.shielded === k && nv > 16) st.shielded = null; }
+        }
       });
+      if (st.drain && st.m % 3 === 0) st.b = Math.max(0, st.b - st.drain);
+      var pool = NEWS[prevKey];
+      st.note = savedPlot ? "ЗМОВА: " + savedPlot + " дає 1 хід на порятунок!" : pool[Math.floor(Math.random() * pool.length)];
       var dead = Object.keys(st.fac).find(function (k) { return st.fac[k] <= 0; });
-      if (dead) st.over = "Бунт: " + META[dead].n;
-      else if (st.b <= 0) st.over = "Казна порожня";
-      else { st.m += 1; st.note = "Місяць " + st.m; nextCard(); }
-      busy = false;
-      render();
-    }, 190);
+      if (dead) { st.over = "Бунт: " + META[dead].n; tone(110, 0.25); }
+      else if (st.b <= 0) { st.over = "Казна порожня"; tone(110, 0.25); }
+      else { st.m += 1; nextCard(); }
+      saveRun(); busy = false; render();
+    }, 180);
   }
-
+  function openSheet() {
+    var sh = document.getElementById("sheet"), box = document.getElementById("sheetCard");
+    sh.hidden = false;
+    box.innerHTML =
+      '<h2>НАЛАШТУВАННЯ ТА КАБІНЕТ</h2>' +
+      '<button type="button" class="s-btn" id="sSound">Звук: ' + (prefs.sound ? "УВІМК" : "ВИМК") + '</button>' +
+      '<button type="button" class="s-btn" id="sAdv">Радник (точність при 45+): ' + (prefs.advisor ? "УВІМК" : "ВИМК") + '</button>' +
+      '<button type="button" class="s-btn" id="sFx">Графіка: ' + (prefs.lowFx ? "ЕКОНОМ" : "ПОВНА") + '</button>' +
+      '<button type="button" class="s-btn" id="sToSafe">У сейф +10 млн (треба 15 у казні)</button>' +
+      '<button type="button" class="s-btn" id="sFromSafe">Із сейфа в казну +10 млн (сейф: ' + st.s + ')</button>' +
+      '<button type="button" class="s-btn" id="sBribe">Підкуп найслабшої фракції (-12 млн, ▲14)</button>' +
+      '<button type="button" class="s-btn" id="sSave">Зберегти й вийти в меню</button>' +
+      '<button type="button" class="s-btn close" id="sClose">ЗАКРИТИ</button>';
+    document.getElementById("sSound").onclick = function () { prefs.sound = !prefs.sound; savePrefs(); openSheet(); };
+    document.getElementById("sAdv").onclick = function () { prefs.advisor = !prefs.advisor; savePrefs(); openSheet(); render(); };
+    document.getElementById("sFx").onclick = function () { prefs.lowFx = !prefs.lowFx; savePrefs(); openSheet(); };
+    document.getElementById("sToSafe").onclick = function () { if (st.b >= 15) { st.b -= 10; st.s += 10; st.note = "У сейф сховано 10 млн."; tone(520, 0.09); saveRun(); render(); } openSheet(); };
+    document.getElementById("sFromSafe").onclick = function () { if (st.s >= 10) { st.s -= 10; st.b += 10; st.note = "Із сейфа повернуто 10 млн у казну."; tone(440, 0.09); saveRun(); render(); } openSheet(); };
+    document.getElementById("sBribe").onclick = function () {
+      if (st.b >= 12) {
+        var low = Object.keys(st.fac).sort(function (a, b) { return st.fac[a] - st.fac[b]; })[0];
+        st.b -= 12; st.fac[low] = clamp(st.fac[low] + 14);
+        st.note = "Підкуп: " + META[low].n + " ▲14."; tone(480, 0.09); saveRun(); render();
+      }
+      openSheet();
+    };
+    document.getElementById("sSave").onclick = function () { saveRun(); sh.hidden = true; renderCover(); };
+    document.getElementById("sClose").onclick = function () { sh.hidden = true; };
+  }
   function bindSwipe(card) {
     var sx = 0, dx = 0, drag = false;
     card.ontouchstart = function (e) { if (busy || st.over) return; sx = e.touches[0].clientX; dx = 0; drag = true; card.style.transition = "none"; };
@@ -100,48 +171,46 @@
     };
     card.ontouchend = function () {
       if (!drag) return;
-      drag = false;
-      card.style.transition = "transform 0.16s ease";
-      card.style.transform = "";
-      preview(null);
-      if (dx > 64) commit("yes");
-      else if (dx < -64) commit("no");
+      drag = false; card.style.transition = "transform 0.16s ease"; card.style.transform = ""; preview(null);
+      if (dx > 64) commit("yes"); else if (dx < -64) commit("no");
       else { var s = document.getElementById("stampEl"); if (s) s.className = "stamp"; }
     };
   }
-
   function render() {
-    document.getElementById("hudNums").innerHTML = '<span>МІС. ' + st.m + '</span><span>КАЗНА ' + st.b + ' МЛН</span><span>СЕЙФ ' + st.s + '</span>';
+    document.getElementById("hudNums").innerHTML =
+      '<span>МІС. ' + st.m + '</span><span>КАЗНА ' + st.b + '</span><span>СЕЙФ ' + st.s + '</span>' +
+      '<button type="button" class="gear-btn" id="menuBtn">МЕНЮ</button>';
+    document.getElementById("menuBtn").onclick = openSheet;
     document.getElementById("meters").innerHTML = Object.keys(META).map(function (k) {
       var v = st.fac[k], m = META[k];
-      return '<button type="button" class="meter ' + (k === st.last && !st.over ? "cool" : "") + '" data-k="' + k + '" style="--c:' + m.c + '"><small>' + m.n + '</small><div class="track ' + (v <= 20 ? "low" : "") + '"><i style="width:' + v + '%"></i></div></button>';
+      var cls = (k === st.last && !st.over ? " cool" : "") + (v > 0 && v <= 16 ? " plot" : "");
+      return '<button type="button" class="meter' + cls + '" data-k="' + k + '" style="--c:' + m.c + '"><small>' + m.n + '</small><div class="track ' + (v <= 20 ? "low" : "") + '"><i style="width:' + v + '%"></i></div></button>';
     }).join("");
     document.querySelectorAll(".meter").forEach(function (b) {
-      b.onclick = function () { if (!st.over && b.dataset.k !== st.last) { nextCard(b.dataset.k); render(); } };
+      b.onclick = function () { if (!st.over && b.dataset.k !== st.last) { nextCard(b.dataset.k); saveRun(); render(); } };
     });
-    var card = document.getElementById("activeCard");
-    var dock = document.getElementById("dock");
+    var card = document.getElementById("activeCard"), dock = document.getElementById("dock");
     if (st.over) {
       dock.className = "dock single";
-      card.innerHTML = '<div class="art-shade"></div><div class="card-body"><div class="role">ФІНАЛ</div><p class="line">' + st.over + '. Протримано місяців: ' + st.m + '.</p></div>';
+      card.innerHTML = '<div class="art-shade"></div><div class="card-body"><div class="role">ФІНАЛ</div><p class="line">' + st.over + '. Місяців: ' + st.m + '. У сейфі: ' + st.s + ' млн.</p></div>';
       dock.innerHTML = '<button type="button" class="cta" id="reBtn">ЗАНОВО</button>';
       document.getElementById("reBtn").onclick = renderCover;
       return;
     }
     var k = st.cur.k, m = META[k], it = st.cur.item;
+    var plot = st.fac[k] <= 16 ? '<span class="alert-tag">ЗМОВА • 1 ХІД</span>' : "";
+    var adv = prefs.advisor ? '<p class="hint">← ' + hintLine(it.no.e) + '<br>→ ' + hintLine(it.yes.e) + '</p>' : "";
     dock.className = "dock";
     card.style.setProperty("--c", m.c);
-    card.innerHTML = '<div class="art" style="background-image:url(' + m.img + '),radial-gradient(circle at 50% 30%,' + m.c + '44,#14121d 70%)"></div><div class="art-shade"></div><div class="stamp" id="stampEl"></div><div class="card-body"><div class="role">' + m.n + '</div><p class="line">' + it.q + '</p><p class="news">' + st.note + '</p></div>';
+    card.innerHTML = '<div class="art" style="background-image:url(' + m.img + ')"></div><div class="art-shade"></div><div class="stamp" id="stampEl"></div><div class="card-body">' + plot + '<div class="role">' + m.n + ' · ' + st.fac[k] + '</div><p class="line">' + it.q + '</p>' + adv + '<p class="news">' + st.note + '</p></div>';
     dock.innerHTML = '<button type="button" class="act no" id="nBtn">' + it.no.t + '</button><button type="button" class="act yes" id="yBtn">' + it.yes.t + '</button>';
     document.getElementById("nBtn").onclick = function () { commit("no"); };
     document.getElementById("yBtn").onclick = function () { commit("yes"); };
     bindSwipe(card);
   }
-
   fetch("./events.json?v=" + Date.now(), { cache: "no-store" })
     .then(function (r) { return r.json(); })
     .then(function (d) { if (d && d.mafia) deck = d; })
     .catch(function () {})
     .finally(renderCover);
-  renderCover();
 })();
