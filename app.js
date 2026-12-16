@@ -114,9 +114,8 @@
       if (!st.rage) st.rage = { police: 0, biz: 0, civ: 0, opp: 0, army: 0, mafia: 0 };
       st.rage[prevKey] = 0;
       Object.keys(eff).forEach(function (k) {
-        var d = eff[k] < 0 ? Math.round(eff[k] * mul) : eff[k];
-        if (k === "budget") st.b = Math.max(0, st.b + d);
-        else if (k in st.fac) {
+        if (k === "budget") { var bd = eff[k] < 0 ? Math.max(-10, Math.round(eff[k] * 0.5)) : eff[k]; st.b = Math.max(0, st.b + bd); }
+        else if (k in st.fac) { var d = eff[k] < 0 ? Math.round(eff[k] * mul) : eff[k];
           var nv = st.fac[k] + d;
           if (st.fac[k] <= 16 && nv <= 0 && st.shielded !== k) { st.fac[k] = 1; st.shielded = k; savedPlot = META[k].n; }
           else { st.fac[k] = clamp(nv); if (st.shielded === k && nv > 16) st.shielded = null; }
@@ -133,7 +132,7 @@
           else st.fac[fk] = clamp(st.fac[fk] - pen);
         }
       });
-      if (angryCount) st.b = Math.max(0, st.b - angryCount * 2);
+      var income = st.hard ? 5 : (st.drain === 0 ? 9 : 7); st.b += income; if (angryCount) st.b = Math.max(0, st.b - angryCount);
       if (st.drain && st.m % 2 === 0) st.b = Math.max(0, st.b - st.drain);
       var pool = NEWS[prevKey];
       st.note = savedPlot ? "ЗМОВА: " + savedPlot + " дає 1 хід на порятунок!" : pool[Math.floor(Math.random() * pool.length)];
@@ -156,7 +155,7 @@
       '<button type="button" class="s-btn" id="sFromSafe">Із сейфа в казну +10 млн (сейф: ' + st.s + ')</button>' +
       '<button type="button" class="s-btn" id="sBribe">Підкуп найслабшої фракції (-12 млн, ▲14)</button>' +
       '<button type="button" class="s-btn" id="sSave">Зберегти й вийти в меню</button>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + [['base','Базова (війна)'],['chem','Хімпром'],['audit','Бюро і рада'],['aid','Транші США/ЄС']].map(function(x){ var on = (localStorage.getItem('dictator_season_v1') || 'base') === x[0]; return '<button type="button" class="s-btn" data-sn="' + x[0] + '" style="text-align:center;font-size:11.5px;' + (on ? 'outline:1px solid #d8b45a;color:#f7df99;' : '') + '">' + x[1] + (on ? ' ✓' : '') + '</button>'; }).join('') + '</div>' + '<button type="button" class="s-btn close" id="sClose">ЗАКРИТИ</button>'; box.querySelectorAll('[data-sn]').forEach(function(b){ b.onclick = function(){ localStorage.setItem('dictator_test_sub_v1','1'); localStorage.setItem('dictator_season_v1', b.dataset.sn); location.reload(); }; });
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + [['base','Базова (війна)'],['chem','Хімпром'],['audit','ДБР / НАБУ / САП'],['aid','Транші США/ЄС']].map(function(x){ var on = (localStorage.getItem('dictator_season_v1') || 'base') === x[0]; return '<button type="button" class="s-btn" data-sn="' + x[0] + '" style="text-align:center;font-size:11.5px;' + (on ? 'outline:1px solid #d8b45a;color:#f7df99;' : '') + '">' + x[1] + (on ? ' ✓' : '') + '</button>'; }).join('') + '</div>' + '<button type="button" class="s-btn close" id="sClose">ЗАКРИТИ</button>'; box.querySelectorAll('[data-sn]').forEach(function(b){ b.onclick = function(){ localStorage.setItem('dictator_test_sub_v1','1'); localStorage.setItem('dictator_season_v1', b.dataset.sn); location.reload(); }; });
     document.getElementById("sSound").onclick = function () { prefs.sound = !prefs.sound; savePrefs(); openSheet(); };
     document.getElementById("sAdv").onclick = function () { prefs.advisor = !prefs.advisor; savePrefs(); openSheet(); render(); };
     document.getElementById("sFx").onclick = function () { prefs.lowFx = !prefs.lowFx; savePrefs(); openSheet(); };
@@ -194,7 +193,7 @@
   }
   function render() {
     document.getElementById("hudNums").innerHTML =
-      '<span>МІС. ' + st.m + '/24</span><span>КАЗНА ' + st.b + '</span><span>СЕЙФ ' + st.s + '</span>' +
+      '<span>МІС. ' + st.m + '/24</span><span>КАЗНА ' + st.b + ' МЛН</span><span>СЕЙФ ' + st.s + ' МЛН</span>' +
       '<button type="button" class="gear-btn" id="menuBtn">МЕНЮ</button>';
     document.getElementById("menuBtn").onclick = openSheet;
     document.getElementById("meters").innerHTML = Object.keys(META).map(function (k) {
