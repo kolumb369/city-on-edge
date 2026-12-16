@@ -1,10 +1,27 @@
 (function () {
   var KEY = "ua_geo_rates_v3";
   var GOAL = 10;
-  var GEO_URL = "./assets/ua.geojson?v=37";
+  var GEO_URL = "./assets/ua.geojson?v=38";
   var geoCache = null;
+  var geoErr = "";
   var selName = "Хмельницька область";
   var lastTurn = 0;
+  var UA_NAMES = {
+    "Cherkasy": "Черкаська область", "Chernihiv": "Чернігівська область",
+    "Chernivtsi": "Чернівецька область", "Crimea": "АР Крим",
+    "Dnipropetrovsk": "Дніпропетровська область", "Donetsk": "Донецька область",
+    "Ivano-Frankivsk": "Івано-Франківська область", "Kharkiv": "Харківська область",
+    "Kherson": "Херсонська область", "Khmelnytskyi": "Хмельницька область",
+    "Kiev": "Київська область", "Kyiv": "Київ",
+    "Kirovohrad": "Кіровоградська область", "Luhansk": "Луганська область",
+    "Lviv": "Львівська область", "Mykolaiv": "Миколаївська область",
+    "Odessa": "Одеська область", "Odesa": "Одеська область",
+    "Poltava": "Полтавська область", "Rivne": "Рівненська область",
+    "Sevastopol": "Севастополь", "Sumy": "Сумська область",
+    "Ternopil": "Тернопільська область", "Vinnytsia": "Вінницька область",
+    "Volyn": "Волинська область", "Zakarpattia": "Закарпатська область",
+    "Zaporizhzhia": "Запорізька область", "Zhytomyr": "Житомирська область"
+  };
 
   function loadRates() {
     try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; }
@@ -26,37 +43,19 @@
     return "#256d4f";
   }
   function proj(lon, lat) {
-    var x = (lon - 22.0) * 23.2 + 8;
-    var y = (52.45 - lat) * 34.5 + 8;
-    return [x.toFixed(1), y.toFixed(1)];
+    return [((lon - 22.0) * 23.2 + 8).toFixed(1), ((52.45 - lat) * 34.5 + 8).toFixed(1)];
   }
   function geomToPath(geom) {
     var polys = geom.type === "Polygon" ? [geom.coordinates] : geom.coordinates;
     return polys.map(function (poly) {
       return poly.map(function (ring) {
-        return ring.map(function (pt, idx) {
+        return ring.map(function (pt, i) {
           var p = proj(pt[0], pt[1]);
-          return (idx === 0 ? "M" : "L") + p[0] + "," + p[1];
+          return (i === 0 ? "M" : "L") + p[0] + "," + p[1];
         }).join("") + "Z";
       }).join("");
     }).join("");
   }
-  var UA_NAMES = {
-    "Cherkasy": "Черкаська область", "Chernihiv": "Чернігівська область",
-    "Chernivtsi": "Чернівецька область", "Crimea": "АР Крим",
-    "Dnipropetrovsk": "Дніпропетровська область", "Donetsk": "Донецька область",
-    "Ivano-Frankivsk": "Івано-Франківська область", "Kharkiv": "Харківська область",
-    "Kherson": "Херсонська область", "Khmelnytskyi": "Хмельницька область",
-    "Kiev": "Київська область", "Kyiv": "Київ",
-    "Kirovohrad": "Кіровоградська область", "Luhansk": "Луганська область",
-    "Lviv": "Львівська область", "Mykolaiv": "Миколаївська область",
-    "Odessa": "Одеська область", "Odesa": "Одеська область",
-    "Poltava": "Полтавська область", "Rivne": "Рівненська область",
-    "Sevastopol": "Севастополь", "Sumy": "Сумська область",
-    "Ternopil": "Тернопільська область", "Vinnytsia": "Вінницька область",
-    "Volyn": "Волинська область", "Zakarpattia": "Закарпатська область",
-    "Zaporizhzhia": "Запорізька область", "Zhytomyr": "Житомирська область"
-  };
   function getName(feat) {
     var pr = feat.properties || {};
     var raw = pr.name_uk || pr.shapeName || pr.NAME_1 || pr.name || "Область";
@@ -100,9 +99,12 @@
       return '<path class="ua-oblast' + (nm === selName ? " sel" : "") + '" data-nm="' + nm.replace(/"/g, "") + '" d="' + geomToPath(f.geometry) + '" fill="' + colorFor(r) + '"/>';
     }).join("") : "";
     var curRate = rates[selName] !== undefined ? rates[selName] : defaultRate(selName);
+    var mapHtml = geoCache
+      ? '<svg class="ua-map-svg" viewBox="0 0 440 292">' + paths + '</svg>'
+      : '<div style="padding:18px;text-align:center;font-size:12px">' + (geoErr || "Завантаження кордонів областей…") + '</div>';
     view.innerHTML =
       '<div class="map-head"><b>МАПА УКРАЇНИ</b><button type="button" class="gear-btn" id="backToGame">ДО ГРИ</button></div>' +
-      '<div class="ua-map-wrap">' + (geoCache ? '<svg class="ua-map-svg" viewBox="0 0 440 292">' + paths + '</svg>' : '<div style="padding:20px;text-align:center;font-size:12px">Завантаження кордонів областей…</div>') + '</div>' +
+      '<div class="ua-map-wrap">' + mapHtml + '</div>' +
       '<div class="reg-box">' +
         '<b>' + selName + '</b><br>Рейтинг довіри в регіоні: <b>' + curRate + '%</b>' +
         '<div class="reg-acts">' +
@@ -139,10 +141,13 @@
     ensureView().hidden = false;
     renderMapTab();
     if (!geoCache) {
-      fetch(GEO_URL).then(function (r) { return r.json(); }).then(function (g) {
-        geoCache = g;
-        renderMapTab();
-      }).catch(function () {});
+      fetch(GEO_URL, { cache: "no-store" })
+        .then(function (r) {
+          if (!r.ok) throw new Error("Файл assets/ua.geojson не знайдено (HTTP " + r.status + ")");
+          return r.json();
+        })
+        .then(function (g) { geoCache = g; geoErr = ""; renderMapTab(); })
+        .catch(function (e) { geoErr = e.message; renderMapTab(); });
     }
   }
   function syncBtn() {
