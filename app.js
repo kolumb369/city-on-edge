@@ -194,7 +194,7 @@
   }
   function render() {
     document.getElementById("hudNums").innerHTML =
-      '<span>МІС. ' + st.m + '</span><span>КАЗНА ' + st.b + '</span><span>СЕЙФ ' + st.s + '</span>' +
+      '<span>МІС. ' + st.m + '/24</span><span>КАЗНА ' + st.b + '</span><span>СЕЙФ ' + st.s + '</span>' +
       '<button type="button" class="gear-btn" id="menuBtn">МЕНЮ</button>';
     document.getElementById("menuBtn").onclick = openSheet;
     document.getElementById("meters").innerHTML = Object.keys(META).map(function (k) {
