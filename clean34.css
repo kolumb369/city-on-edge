@@ -1,0 +1,9 @@
+#recBox,
+#mSeasonWrap,
+#sheetCard [data-sn],
+#sheetCard [data-cs] {
+  display: none !important;
+}
+#sheetCard div:has(> [data-sn]) {
+  display: none !important;
+}
