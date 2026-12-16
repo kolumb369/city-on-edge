@@ -1,0 +1,44 @@
+.card.raid-active {
+  animation: raidBorder 0.75s ease-in-out infinite alternate !important;
+}
+.card.raid-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(circle at 50% 25%, rgba(220, 38, 38, 0.34), rgba(127, 29, 29, 0.14) 68%);
+  animation: raidGlow 0.75s ease-in-out infinite alternate;
+}
+@keyframes raidBorder {
+  from { box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.55), 0 22px 44px rgba(0, 0, 0, 0.65); }
+  to { box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.98), 0 0 34px rgba(220, 38, 38, 0.65); }
+}
+@keyframes raidGlow {
+  from { opacity: 0.25; }
+  to { opacity: 0.95; }
+}
+.raid-badge {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+.war-feed {
+  margin-top: 6px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  border-left: 2px solid #d8b45a;
+  background: rgba(12, 12, 18, 0.86);
+  color: #e6decb;
+  font-size: 11px;
+  line-height: 1.32;
+}
+.war-feed b {
+  color: #f4df9b;
+}
