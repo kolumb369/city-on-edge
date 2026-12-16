@@ -156,7 +156,7 @@
       '<button type="button" class="s-btn" id="sFromSafe">Із сейфа в казну +10 млн (сейф: ' + st.s + ')</button>' +
       '<button type="button" class="s-btn" id="sBribe">Підкуп найслабшої фракції (-12 млн, ▲14)</button>' +
       '<button type="button" class="s-btn" id="sSave">Зберегти й вийти в меню</button>' +
-      '<button type="button" class="s-btn close" id="sClose">ЗАКРИТИ</button>';
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + [['base','Базова (війна)'],['chem','Хімпром'],['audit','Бюро і рада'],['aid','Транші США/ЄС']].map(function(x){ var on = (localStorage.getItem('dictator_season_v1') || 'base') === x[0]; return '<button type="button" class="s-btn" data-sn="' + x[0] + '" style="text-align:center;font-size:11.5px;' + (on ? 'outline:1px solid #d8b45a;color:#f7df99;' : '') + '">' + x[1] + (on ? ' ✓' : '') + '</button>'; }).join('') + '</div>' + '<button type="button" class="s-btn close" id="sClose">ЗАКРИТИ</button>'; box.querySelectorAll('[data-sn]').forEach(function(b){ b.onclick = function(){ localStorage.setItem('dictator_test_sub_v1','1'); localStorage.setItem('dictator_season_v1', b.dataset.sn); location.reload(); }; });
     document.getElementById("sSound").onclick = function () { prefs.sound = !prefs.sound; savePrefs(); openSheet(); };
     document.getElementById("sAdv").onclick = function () { prefs.advisor = !prefs.advisor; savePrefs(); openSheet(); render(); };
     document.getElementById("sFx").onclick = function () { prefs.lowFx = !prefs.lowFx; savePrefs(); openSheet(); };
