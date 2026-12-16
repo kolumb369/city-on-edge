@@ -1,9 +1,9 @@
 .map-overlay {
   position: fixed;
   inset: 0;
-  z-index: 85;
-  background: radial-gradient(circle at 50% 15%, rgba(216, 180, 90, 0.16), #0a0a10 72%);
-  padding: 12px;
+  z-index: 120;
+  background: #09090e !important;
+  padding: 12px 12px 18px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -16,38 +16,38 @@
   gap: 8px;
 }
 .map-head b {
-  font-size: 13px;
-  letter-spacing: 0.1em;
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
   color: #f7df99;
 }
-.map-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
+.ua-map-wrap {
+  width: 100%;
+  background: #111119;
+  border: 1px solid rgba(216, 180, 90, 0.35);
+  border-radius: 14px;
+  padding: 6px;
 }
-.reg-tile {
-  padding: 7px 5px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  text-align: left;
-  font-size: 10.5px;
-  color: #f4efe6;
-}
-.reg-tile.sel {
-  border-color: #f4df9b;
-  background: rgba(216, 180, 90, 0.2);
-}
-.reg-tile.occ {
-  border-color: rgba(239, 68, 68, 0.55);
-  background: rgba(153, 27, 27, 0.22);
-}
-.reg-tile small {
+.ua-map-svg {
+  width: 100%;
+  height: auto;
   display: block;
-  font-size: 9.5px;
-  color: #d8b45a;
+}
+.ua-reg {
+  stroke: #09090e;
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.ua-reg.sel {
+  stroke: #f7df99;
+  stroke-width: 2.8;
+}
+.ua-lbl {
+  font-size: 7.4px;
+  fill: #faf5ea;
   font-weight: 800;
-  margin-top: 2px;
+  text-anchor: middle;
+  pointer-events: none;
 }
 .reg-box {
   padding: 11px 12px;
@@ -55,7 +55,7 @@
   background: #151420;
   border: 1px solid rgba(216, 180, 90, 0.45);
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.42;
 }
 .reg-acts {
   display: grid;
