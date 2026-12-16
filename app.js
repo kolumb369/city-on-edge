@@ -145,9 +145,18 @@
       var mul = (st.m >= 24 ? 1.65 : (st.m >= 12 ? 1.35 : 1.15)) + (st.hard ? 0.15 : 0);
       if (!st.rage) st.rage = { police: 0, biz: 0, civ: 0, opp: 0, army: 0, mafia: 0 };
       st.rage[prevKey] = 0;
+      var turnLoss = {}, hitByCard = [], hitByRage = [];
       Object.keys(eff).forEach(function (k) {
-        if (k === "budget") { var bd = eff[k] < 0 ? Math.max(-10, Math.round(eff[k] * 0.5)) : eff[k]; st.b = Math.max(0, st.b + bd); }
-        else if (k in st.fac) { var d = eff[k] < 0 ? Math.round(eff[k] * mul) : eff[k];
+        if (k === "budget") {
+          var bd = eff[k] < 0 ? Math.max(-10, Math.round(eff[k] * 0.5)) : eff[k];
+          st.b = Math.max(0, st.b + bd);
+        } else if (k in st.fac) {
+          var d = eff[k] < 0 ? Math.round(eff[k] * mul) : eff[k];
+          if (d < 0) {
+            d = Math.max(-18, d);
+            turnLoss[k] = -d;
+            hitByCard.push(META[k].n);
+          }
           var nv = st.fac[k] + d;
           if (st.fac[k] <= 16 && nv <= 0 && st.shielded !== k) { st.fac[k] = 1; st.shielded = k; savedPlot = META[k].n; }
           else { st.fac[k] = clamp(nv); if (st.shielded === k && nv > 16) st.shielded = null; }
@@ -159,15 +168,21 @@
         st.rage[fk] = (st.rage[fk] || 0) + (st.fac[fk] < 35 ? 2 : 1);
         if (st.rage[fk] >= 4) {
           angryCount += 1;
-          var pen = st.rage[fk] >= 7 ? 4 : 2;
-          if (st.fac[fk] <= 16 && st.fac[fk] - pen <= 0 && st.shielded !== fk) { st.fac[fk] = 1; st.shielded = fk; savedPlot = META[fk].n; }
-          else st.fac[fk] = clamp(st.fac[fk] - pen);
+          var used = turnLoss[fk] || 0;
+          var room = Math.max(0, 18 - used);
+          var pen = Math.min(room, st.rage[fk] >= 7 ? 4 : 2);
+          if (pen > 0) {
+            turnLoss[fk] = used + pen;
+            hitByRage.push(META[fk].n);
+            if (st.fac[fk] <= 16 && st.fac[fk] - pen <= 0 && st.shielded !== fk) { st.fac[fk] = 1; st.shielded = fk; savedPlot = META[fk].n; }
+            else st.fac[fk] = clamp(st.fac[fk] - pen);
+          }
         }
       });
       var income = st.hard ? 5 : (st.drain === 0 ? 9 : 7); st.b += income; if (angryCount) st.b = Math.max(0, st.b - angryCount);
       if (st.drain && st.m % 2 === 0) st.b = Math.max(0, st.b - st.drain);
       var pool = NEWS[prevKey];
-      st.note = savedPlot ? "ЗМОВА: " + savedPlot + " дає 1 хід на порятунок!" : pool[Math.floor(Math.random() * pool.length)];
+      var causeParts = []; if (hitByCard.length) causeParts.push("рішення: " + hitByCard.join(", ")); if (hitByRage.length) causeParts.push("злість: " + hitByRage.join(", ")); var causeTag = causeParts.length ? " [" + causeParts.join(" | ") + "]" : ""; st.note = (savedPlot ? "ЗМОВА: " + savedPlot + " дає 1 хід на порятунок!" : pool[Math.floor(Math.random() * pool.length)]) + causeTag;
       var dead = Object.keys(st.fac).find(function (k) { return st.fac[k] <= 0; });
       if (dead) { st.over = "Бунт: " + META[dead].n; tone(110, 0.25); }
       else if (st.b <= 0) { st.over = "Казна порожня"; tone(110, 0.25); }
