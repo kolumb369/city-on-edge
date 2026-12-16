@@ -156,7 +156,7 @@
             st.tranches.push({ due: st.m + 3, amount: eff[k] });
             heldAid = eff[k];
           } else {
-            var bd = eff[k] < 0 ? Math.max(-10, Math.round(eff[k] * 0.5)) : eff[k];
+            var bd = eff[k];
             st.b = Math.max(0, st.b + bd);
           }
         } else if (k in st.fac) {
