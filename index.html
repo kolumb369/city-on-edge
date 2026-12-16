@@ -137,11 +137,11 @@
     }
     [hidden] { display: none !important; }
   </style>
-  <link rel="stylesheet" href="./stage1.css?v=1" />
-  <link rel="stylesheet" href="./stage2.css?v=1" />
-  <link rel="stylesheet" href="./stage3.css?v=1" />
-  <link rel="stylesheet" href="./stage4.css?v=1" />
-  <link rel="stylesheet" href="./stage5.css?v=1" />
+  <link rel="stylesheet" href="./stage1.css?v=2" />
+  <link rel="stylesheet" href="./stage2.css?v=2" />
+  <link rel="stylesheet" href="./stage3.css?v=2" />
+  <link rel="stylesheet" href="./stage4.css?v=2" />
+  <link rel="stylesheet" href="./stage5.css?v=2" />
 </head>
 <body>
   <div class="wrap">
@@ -184,9 +184,9 @@
       army:   [{ q: "Армія просить генератори та зв’язок.", yes: { t: "Оплатити", e: { army: 15, budget: -14 } }, no: { t: "Урізати", e: { army: -15, budget: 5 } } }],
       mafia:  [{ q: "Бандити пропонують гроші за пропуск нічних фур.", yes: { t: "Взяти частку", e: { mafia: 16, budget: 20, police: -12 } }, no: { t: "Послати геть", e: { mafia: -15, police: 10 } } }]
     };
-    let deck = FALLBACK;
-    let modeId = "std";
-    let st = null;
+    var deck = FALLBACK;
+    var modeId = "std";
+    var st = null;
     function clamp(v) { return Math.max(0, Math.min(100, v)); }
     function portraitSvg(k) {
       const m = META[k];
@@ -321,12 +321,12 @@
       .then((r) => r.json())
       .then((d) => { if (d && d.mafia) deck = d; })
       .catch(() => {})
-      .finally(renderStart);
+      .finally(renderStart); renderStart();
   </script>
-  <script src="./stage1.js?v=1"></script>
-  <script src="./stage2.js?v=1"></script>
-  <script src="./stage3.js?v=1"></script>
-  <script src="./stage4.js?v=1"></script>
-  <script src="./stage5.js?v=1"></script>
+  <script src="./stage1.js?v=2"></script>
+  <script src="./stage2.js?v=2"></script>
+  <script src="./stage3.js?v=2"></script>
+  <script src="./stage4.js?v=2"></script>
+  <script src="./stage5.js?v=2"></script>
 </body>
 </html>
