@@ -1,0 +1,59 @@
+#mapLvBtn {
+  display: none !important;
+}
+#triadBar {
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+  gap: 4px !important;
+  margin: 4px 0 6px !important;
+}
+.t-tab {
+  padding: 6px 2px !important;
+  font-size: 9.2px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#activeCard {
+  will-change: transform;
+  transform-origin: 50% 88%;
+  transition: transform 0.34s cubic-bezier(0.22, 1.32, 0.36, 1), box-shadow 0.2s ease;
+  touch-action: pan-y;
+}
+#activeCard.dragging {
+  transition: none !important;
+}
+#activeCard.pull-yes {
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.78), 0 18px 38px rgba(0, 0, 0, 0.65);
+}
+#activeCard.pull-no {
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.78), 0 18px 38px rgba(0, 0, 0, 0.65);
+}
+#activeCard .art {
+  will-change: transform;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.arm-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(216, 180, 90, 0.14);
+  border: 1px solid rgba(216, 180, 90, 0.4);
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+}
+.arm-ico svg {
+  width: 18px;
+  height: 18px;
+  stroke: #f7df99;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.arm-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
