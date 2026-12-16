@@ -211,7 +211,23 @@
       var dead = Object.keys(st.fac).find(function (k) { return st.fac[k] <= 0; });
       if (dead) { st.over = "Бунт: " + META[dead].n; tone(110, 0.25); }
       else if (st.b <= 0) { st.over = "Казна порожня"; tone(110, 0.25); }
-      else { st.m += 1; nextCard(); }
+      else if (st.m >= 24) {
+        var vals = Object.keys(st.fac).map(function (fk) { return st.fac[fk]; });
+        var title = "Баланс на межі";
+        if (st.s >= 50) title = "Золотий кабінет";
+        else if (st.fac.army > 60 && st.fac.police > 60) title = "Залізний тил";
+        else if (st.fac.mafia > 65 && st.fac.biz > 65) title = "Свій серед тіньових";
+        else if (Math.min.apply(null, vals) >= 25) title = "Чиста каденція";
+        st.over = "ПЕРЕМОГА 24/24: " + title;
+        try {
+          var prev = JSON.parse(localStorage.getItem("dictator_best_v1") || "null");
+          var score = 240 + st.s + st.b;
+          if (!prev || score > prev.score) {
+            localStorage.setItem("dictator_best_v1", JSON.stringify({ title: title, safe: st.s, budget: st.b, score: score }));
+          }
+        } catch (e) {}
+        tone(560, 0.25);
+      } else { st.m += 1; nextCard(); }
       saveRun(); busy = false; render();
     }, 180);
   }
