@@ -116,7 +116,7 @@
   }
   function start() {
     var v = mode.v;
-    st = { m: 1, b: mode.b, s: 0, drain: mode.drain, hard: mode.id === "hard", shielded: null, fac: { police: v, biz: v, civ: v, opp: v, army: v, mafia: v }, rage: { police: 0, biz: 0, civ: 0, opp: 0, army: 0, mafia: 0 }, echoes: [], used: {}, last: null, cur: null, over: null, note: "Міський паблік: новий очільник зайняв кабінет." };
+    st = { m: 1, b: mode.b, s: 0, drain: mode.drain, hard: mode.id === "hard", shielded: null, fac: { police: v, biz: v, civ: v, opp: v, army: v, mafia: v }, rage: { police: 0, biz: 0, civ: 0, opp: 0, army: 0, mafia: 0 }, echoes: [], tranches: [], used: {}, last: null, cur: null, over: null, note: "Міський паблік: новий очільник зайняв кабінет." };
     nextCard(); saveRun();
     document.getElementById("cover").hidden = true;
     document.getElementById("stage").hidden = false;
@@ -145,11 +145,20 @@
       var mul = (st.m >= 24 ? 1.65 : (st.m >= 12 ? 1.35 : 1.15)) + (st.hard ? 0.15 : 0);
       if (!st.rage) st.rage = { police: 0, biz: 0, civ: 0, opp: 0, army: 0, mafia: 0 };
       st.rage[prevKey] = 0;
-      var turnLoss = {}, hitByCard = [], hitByRage = [];
+      var turnLoss = {}, hitByCard = [], hitByRage = [], heldAid = 0, aidMsg = "";
       Object.keys(eff).forEach(function (k) {
         if (k === "budget") {
-          var bd = eff[k] < 0 ? Math.max(-10, Math.round(eff[k] * 0.5)) : eff[k];
-          st.b = Math.max(0, st.b + bd);
+          var qlLow = (prevQ || "").toLowerCase();
+          var isAid = !isEcho && side === "yes" && eff[k] >= 10 &&
+            (qlLow.indexOf("сша") !== -1 || qlLow.indexOf("єс") !== -1 || qlLow.indexOf("транш") !== -1);
+          if (isAid) {
+            st.tranches = st.tranches || [];
+            st.tranches.push({ due: st.m + 3, amount: eff[k] });
+            heldAid = eff[k];
+          } else {
+            var bd = eff[k] < 0 ? Math.max(-10, Math.round(eff[k] * 0.5)) : eff[k];
+            st.b = Math.max(0, st.b + bd);
+          }
         } else if (k in st.fac) {
           var d = eff[k] < 0 ? Math.round(eff[k] * mul) : eff[k];
           if (d < 0) {
@@ -180,9 +189,25 @@
         }
       });
       var income = st.hard ? 5 : (st.drain === 0 ? 9 : 7); st.b += income; if (angryCount) st.b = Math.max(0, st.b - angryCount);
+      if (st.tranches && st.tranches.length) {
+        var keep = [];
+        st.tranches.forEach(function (tr) {
+          if (tr.due <= st.m + 1) {
+            if (st.fac.opp >= 45 && st.fac.mafia <= 55) {
+              st.b += tr.amount;
+              aidMsg = "МАЯК ВИКОНАНО: транш +" + tr.amount + " МЛН у казні! ";
+            } else {
+              st.fac.opp = clamp(st.fac.opp - 6);
+              aidMsg = "МАЯК ЗІРВАНО: транш " + tr.amount + " МЛН згорів (Опозиц. ≥45, Бандити ≤55). ";
+            }
+          } else keep.push(tr);
+        });
+        st.tranches = keep;
+      }
+      if (heldAid) aidMsg += "Транш " + heldAid + " МЛН заморожено на 3 міс. до перевірки маяків. ";
       if (st.drain && st.m % 2 === 0) st.b = Math.max(0, st.b - st.drain);
       var pool = NEWS[prevKey];
-      var causeParts = []; if (hitByCard.length) causeParts.push("рішення: " + hitByCard.join(", ")); if (hitByRage.length) causeParts.push("злість: " + hitByRage.join(", ")); var causeTag = causeParts.length ? " [" + causeParts.join(" | ") + "]" : ""; st.note = (savedPlot ? "ЗМОВА: " + savedPlot + " дає 1 хід на порятунок!" : pool[Math.floor(Math.random() * pool.length)]) + causeTag;
+      var causeParts = []; if (hitByCard.length) causeParts.push("рішення: " + hitByCard.join(", ")); if (hitByRage.length) causeParts.push("злість: " + hitByRage.join(", ")); var causeTag = causeParts.length ? " [" + causeParts.join(" | ") + "]" : ""; st.note = aidMsg + (savedPlot ? "ЗМОВА: " + savedPlot + " дає 1 хід на порятунок!" : pool[Math.floor(Math.random() * pool.length)]) + causeTag;
       var dead = Object.keys(st.fac).find(function (k) { return st.fac[k] <= 0; });
       if (dead) { st.over = "Бунт: " + META[dead].n; tone(110, 0.25); }
       else if (st.b <= 0) { st.over = "Казна порожня"; tone(110, 0.25); }
