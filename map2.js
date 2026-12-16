@@ -1,84 +1,108 @@
 (function () {
-  var KEY = "ua_geo_rates_v3";
+  var KEY = "ua_vert_v4";
   var GOAL = 10;
-  var GEO_URL = "./assets/ua.geojson?v=38";
+  var GEO_URL = "./assets/ua.geojson?v=39";
   var geoCache = null;
-  var geoErr = "";
   var selName = "Хмельницька область";
   var lastTurn = 0;
-  var UA_NAMES = {
-    "Cherkasy": "Черкаська область", "Chernihiv": "Чернігівська область",
-    "Chernivtsi": "Чернівецька область", "Crimea": "АР Крим",
-    "Dnipropetrovsk": "Дніпропетровська область", "Donetsk": "Донецька область",
-    "Ivano-Frankivsk": "Івано-Франківська область", "Kharkiv": "Харківська область",
-    "Kherson": "Херсонська область", "Khmelnytskyi": "Хмельницька область",
-    "Kiev": "Київська область", "Kyiv": "Київ",
-    "Kirovohrad": "Кіровоградська область", "Luhansk": "Луганська область",
-    "Lviv": "Львівська область", "Mykolaiv": "Миколаївська область",
-    "Odessa": "Одеська область", "Odesa": "Одеська область",
-    "Poltava": "Полтавська область", "Rivne": "Рівненська область",
-    "Sevastopol": "Севастополь", "Sumy": "Сумська область",
-    "Ternopil": "Тернопільська область", "Vinnytsia": "Вінницька область",
-    "Volyn": "Волинська область", "Zakarpattia": "Закарпатська область",
-    "Zaporizhzhia": "Запорізька область", "Zhytomyr": "Житомирська область"
-  };
 
-  function loadRates() {
+  var UA = {
+    "Cherkasy": ["Черкаська область", "ЧРК", 2, "safe"],
+    "Chernihiv": ["Чернігівська область", "ЧРН", -2, "safe"],
+    "Chernivtsi": ["Чернівецька область", "ЧВЦ", 1, "safe"],
+    "Crimea": ["АР Крим", "КРИМ", -3, "full"],
+    "Dnipropetrovsk": ["Дніпропетровська область", "ДНІ", 6, "safe"],
+    "Donetsk": ["Донецька область", "ДОН", -5, "part"],
+    "Ivano-Frankivsk": ["Івано-Франківська область", "ІФ", 2, "safe"],
+    "Kharkiv": ["Харківська область", "ХАР", -3, "part"],
+    "Kherson": ["Херсонська область", "ХЕР", -4, "part"],
+    "Khmelnytskyi": ["Хмельницька область", "ХМЕ", 3, "safe"],
+    "Kiev": ["Київська область", "КИЇВ", 4, "safe"],
+    "Kyiv": ["Київ", "КВ", 8, "safe"],
+    "Kirovohrad": ["Кіровоградська область", "КІР", 2, "safe"],
+    "Luhansk": ["Луганська область", "ЛУГ", -4, "full"],
+    "Lviv": ["Львівська область", "ЛЬВ", 5, "safe"],
+    "Mykolaiv": ["Миколаївська область", "МИК", -1, "safe"],
+    "Odessa": ["Одеська область", "ОДЕ", 4, "safe"],
+    "Odesa": ["Одеська область", "ОДЕ", 4, "safe"],
+    "Poltava": ["Полтавська область", "ПОЛ", 4, "safe"],
+    "Rivne": ["Рівненська область", "РІВ", 1, "safe"],
+    "Sevastopol": ["Севастополь", "СЕВ", -2, "full"],
+    "Sumy": ["Сумська область", "СУМ", -2, "safe"],
+    "Ternopil": ["Тернопільська область", "ТЕР", 1, "safe"],
+    "Vinnytsia": ["Вінницька область", "ВІН", 3, "safe"],
+    "Volyn": ["Волинська область", "ВОЛ", 2, "safe"],
+    "Zakarpattia": ["Закарпатська область", "ЗАК", 2, "safe"],
+    "Zaporizhzhia": ["Запорізька область", "ЗАП", -4, "part"],
+    "Zhytomyr": ["Житомирська область", "ЖИТ", 1, "safe"]
+  };
+  var ROLES = ["Голова ОВА", "Мер облцентру", "Нач. поліції", "Прокурор обл."];
+
+  function infoOf(feat) {
+    var pr = feat.properties || {};
+    var raw = pr.name_uk || pr.shapeName || pr.NAME_1 || pr.name || "Область";
+    var k = Object.keys(UA).find(function (x) { return raw.indexOf(x) !== -1; });
+    return k ? UA[k] : [raw, raw.slice(0, 3).toUpperCase(), 0, "safe"];
+  }
+  function loadState() {
     try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; }
   }
-  function saveRates(obj) {
-    try { localStorage.setItem(KEY, JSON.stringify(obj)); } catch (e) {}
+  function saveState(o) {
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
   }
-  function defaultRate(name) {
-    if (/крим|севастопол/i.test(name)) return 24;
-    if (/луган/i.test(name)) return 26;
-    if (/донец/i.test(name)) return 34;
-    if (/херсон|запоріз|сум|харків/i.test(name)) return 46;
-    return 60;
-  }
-  function colorFor(v) {
-    if (v <= 34) return "#7f1d1d";
-    if (v <= 48) return "#92400e";
-    if (v <= 60) return "#1e4d3b";
-    return "#256d4f";
+  function getReg(store, nm, occ) {
+    if (!store[nm]) {
+      var base = occ === "full" ? 24 : (occ === "part" ? 39 : 56);
+      store[nm] = {
+        rate: base,
+        staff: ROLES.map(function (r, idx) {
+          return { role: r, score: Math.max(20, Math.min(82, base - 8 + idx * 5)), gen: 1 };
+        })
+      };
+    }
+    return store[nm];
   }
   function proj(lon, lat) {
-    return [((lon - 22.0) * 23.2 + 8).toFixed(1), ((52.45 - lat) * 34.5 + 8).toFixed(1)];
+    return [(lon - 22.0) * 23.2 + 8, (52.45 - lat) * 34.5 + 8];
   }
-  function geomToPath(geom) {
+  function geomPathAndCenter(geom) {
     var polys = geom.type === "Polygon" ? [geom.coordinates] : geom.coordinates;
-    return polys.map(function (poly) {
-      return poly.map(function (ring) {
+    var sx = 0, sy = 0, cnt = 0;
+    var d = polys.map(function (poly) {
+      return poly.map(function (ring, rIdx) {
         return ring.map(function (pt, i) {
           var p = proj(pt[0], pt[1]);
-          return (i === 0 ? "M" : "L") + p[0] + "," + p[1];
+          if (rIdx === 0) { sx += p[0]; sy += p[1]; cnt += 1; }
+          return (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1);
         }).join("") + "Z";
       }).join("");
     }).join("");
+    return { d: d, cx: cnt ? (sx / cnt).toFixed(1) : "0", cy: cnt ? (sy / cnt + 2).toFixed(1) : "0" };
   }
-  function getName(feat) {
-    var pr = feat.properties || {};
-    var raw = pr.name_uk || pr.shapeName || pr.NAME_1 || pr.name || "Область";
-    var hit = Object.keys(UA_NAMES).find(function (k) { return raw.indexOf(k) !== -1; });
-    return hit ? UA_NAMES[hit] : raw;
+  function fillFor(occ, rate) {
+    if (occ === "full") return "#991b1b";
+    if (occ === "part") return "url(#occHatch)";
+    if (rate <= 44) return "#92400e";
+    if (rate <= 58) return "#1e4d3b";
+    return "#256d4f";
   }
-  function updateByTurn() {
+  function updateTurn() {
     var st = null;
     try { st = JSON.parse(localStorage.getItem("dictator_save_v2") || "null"); } catch (e) {}
     if (!st || st.m === lastTurn || !geoCache) return;
     lastTurn = st.m;
-    var rates = loadRates();
-    var q = ((st.cur && st.cur.item && st.cur.item.q) || "").toLowerCase();
-    var avg = Math.round((st.fac.police + st.fac.biz + st.fac.civ + st.fac.opp + st.fac.army + st.fac.mafia) / 6);
+    var store = loadState();
+    var net = 0;
     geoCache.features.forEach(function (f) {
-      var nm = getName(f);
-      var stem = nm.toLowerCase().split(" ")[0].slice(0, 5);
-      var cur = rates[nm] !== undefined ? rates[nm] : defaultRate(nm);
-      if (stem && q.indexOf(stem) !== -1) cur += avg >= 50 ? 4 : -5;
-      else cur += avg >= 54 ? 1 : (avg <= 44 ? -1 : 0);
-      rates[nm] = Math.max(5, Math.min(100, cur));
+      var inf = infoOf(f);
+      getReg(store, inf[0], inf[3]);
+      net += inf[2];
     });
-    saveRates(rates);
+    saveState(store);
+    if (net) {
+      st.b = Math.max(0, st.b + Math.round(net * 0.25));
+      try { localStorage.setItem("dictator_save_v2", JSON.stringify(st)); } catch (e) {}
+    }
   }
   function ensureView() {
     var v = document.getElementById("mapView");
@@ -90,68 +114,95 @@
     }
     return v;
   }
-  function renderMapTab() {
+  function renderMap() {
     var view = ensureView();
-    var rates = loadRates();
-    var paths = geoCache ? geoCache.features.map(function (f) {
-      var nm = getName(f);
-      var r = rates[nm] !== undefined ? rates[nm] : defaultRate(nm);
-      return '<path class="ua-oblast' + (nm === selName ? " sel" : "") + '" data-nm="' + nm.replace(/"/g, "") + '" d="' + geomToPath(f.geometry) + '" fill="' + colorFor(r) + '"/>';
-    }).join("") : "";
-    var curRate = rates[selName] !== undefined ? rates[selName] : defaultRate(selName);
-    var mapHtml = geoCache
-      ? '<svg class="ua-map-svg" viewBox="0 0 440 292">' + paths + '</svg>'
-      : '<div style="padding:18px;text-align:center;font-size:12px">' + (geoErr || "Завантаження кордонів областей…") + '</div>';
+    var store = loadState();
+    var selInf = ["Хмельницька область", "ХМЕ", 3, "safe"];
+    var shapes = "", labels = "";
+    if (geoCache) {
+      geoCache.features.forEach(function (f) {
+        var inf = infoOf(f);
+        var reg = getReg(store, inf[0], inf[3]);
+        var g = geomPathAndCenter(f.geometry);
+        if (inf[0] === selName) selInf = inf;
+        shapes += '<path class="ua-oblast' + (inf[0] === selName ? " sel" : "") + '" data-nm="' + inf[0] + '" d="' + g.d + '" fill="' + fillFor(inf[3], reg.rate) + '"/>';
+        if (inf[1] !== "КВ" && inf[1] !== "СЕВ") {
+          labels += '<text class="ua-lbl" x="' + g.cx + '" y="' + g.cy + '">' + inf[1] + '</text>';
+        }
+      });
+    }
+    var cur = getReg(store, selInf[0], selInf[3]);
+    var budTxt = selInf[2] >= 0 ? "Дає в казну: +" + (selInf[2] * 10) + " млн/хід" : "Потребує з Києва: " + (selInf[2] * 10) + " млн/хід";
+    var occTxt = selInf[3] === "full" ? " · Тимчасово окупована" : (selInf[3] === "part" ? " · Частково окупована" : "");
+    var staffHtml = cur.staff.map(function (p, idx) {
+      return '<div class="vert-row"><div><b>' + p.role + ' #' + p.gen + '</b><small>Рейтинг серед людей: ' + p.score + '%</small></div>' +
+        '<button type="button" class="swap-btn" data-si="' + idx + '">Змінити (-30 млн)</button></div>';
+    }).join("");
     view.innerHTML =
-      '<div class="map-head"><b>МАПА УКРАЇНИ</b><button type="button" class="gear-btn" id="backToGame">ДО ГРИ</button></div>' +
-      '<div class="ua-map-wrap">' + mapHtml + '</div>' +
+      '<div class="map-head"><b>МАПА УКРАЇНИ ТА ВЕРТИКАЛЬ</b><button type="button" class="gear-btn" id="backGame">ДО ГРИ</button></div>' +
+      '<div class="ua-map-wrap"><svg class="ua-map-svg" viewBox="0 0 440 292">' +
+        '<defs><pattern id="occHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+        '<rect width="6" height="6" fill="#7f1d1d"/><line x1="0" y1="0" x2="0" y2="6" stroke="#dc2626" stroke-width="2.6"/></pattern></defs>' +
+        shapes + labels +
+      '</svg><div class="legend-row"><span>■ Окуповані</span><span>▨ Частково окуповані</span><span>■ Під контролем</span></div></div>' +
       '<div class="reg-box">' +
-        '<b>' + selName + '</b><br>Рейтинг довіри в регіоні: <b>' + curRate + '%</b>' +
-        '<div class="reg-acts">' +
-          '<button type="button" class="s-btn" id="subvBtn">Субвенція (-80 млн, +8%)</button>' +
-          '<button type="button" class="s-btn" id="ovaBtn">Змінити голову ОВА (+5%)</button>' +
-        '</div>' +
+        '<b>' + selInf[0] + '</b> (' + cur.rate + '%)' + occTxt +
+        '<div class="reg-meta">' + budTxt + '</div>' +
+        '<div class="vert-list">' + staffHtml + '</div>' +
+        '<button type="button" class="s-btn" id="subvReg" style="width:100%;text-align:center">Виділити субвенцію з Києва (-80 млн, +8%)</button>' +
       '</div>';
-    document.getElementById("backToGame").onclick = function () {
+    document.getElementById("backGame").onclick = function () {
       view.hidden = true;
       document.getElementById("stage").hidden = false;
     };
     view.querySelectorAll("[data-nm]").forEach(function (el) {
-      el.onclick = function () { selName = el.getAttribute("data-nm"); renderMapTab(); };
+      el.onclick = function () { selName = el.getAttribute("data-nm"); renderMap(); };
     });
-    document.getElementById("subvBtn").onclick = function () {
+    view.querySelectorAll("[data-si]").forEach(function (btn) {
+      btn.onclick = function () {
+        var st = null;
+        try { st = JSON.parse(localStorage.getItem("dictator_save_v2") || "null"); } catch (e) {}
+        if (!st || st.b < 3) return;
+        st.b -= 3;
+        var person = cur.staff[Number(btn.dataset.si)];
+        var goodSwap = person.score < 45;
+        person.gen += 1;
+        person.score = goodSwap ? 62 : 48;
+        cur.rate = Math.max(5, Math.min(100, cur.rate + (goodSwap ? 6 : -4)));
+        st.fac.opp = Math.max(1, Math.min(100, st.fac.opp + (goodSwap ? 5 : -5)));
+        st.note = goodSwap
+          ? "Верховна Рада підтримала заміну («" + person.role + "», " + selInf[0] + "): Опозиц. ▲5."
+          : "Верховна Рада критикує зняття лояльного кадру (" + selInf[0] + "): Опозиц. ▼5.";
+        localStorage.setItem("dictator_save_v2", JSON.stringify(st));
+        saveState(store);
+        renderMap();
+      };
+    });
+    document.getElementById("subvReg").onclick = function () {
       var st = null;
       try { st = JSON.parse(localStorage.getItem("dictator_save_v2") || "null"); } catch (e) {}
       if (st && st.b >= 8) {
         st.b -= 8;
-        rates[selName] = Math.min(100, curRate + 8);
+        cur.rate = Math.min(100, cur.rate + 8);
         localStorage.setItem("dictator_save_v2", JSON.stringify(st));
-        saveRates(rates);
+        saveState(store);
       }
-      renderMapTab();
-    };
-    document.getElementById("ovaBtn").onclick = function () {
-      rates[selName] = Math.min(100, curRate + 5);
-      saveRates(rates);
-      renderMapTab();
+      renderMap();
     };
   }
   function openTab() {
     document.getElementById("stage").hidden = true;
     ensureView().hidden = false;
-    renderMapTab();
+    renderMap();
     if (!geoCache) {
-      fetch(GEO_URL, { cache: "no-store" })
-        .then(function (r) {
-          if (!r.ok) throw new Error("Файл assets/ua.geojson не знайдено (HTTP " + r.status + ")");
-          return r.json();
-        })
-        .then(function (g) { geoCache = g; geoErr = ""; renderMapTab(); })
-        .catch(function (e) { geoErr = e.message; renderMapTab(); });
+      fetch(GEO_URL, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (g) {
+        geoCache = g;
+        renderMap();
+      }).catch(function () {});
     }
   }
   function syncBtn() {
-    updateByTurn();
+    updateTurn();
     var hud = document.getElementById("hudNums");
     var st = null;
     try { st = JSON.parse(localStorage.getItem("dictator_save_v2") || "null"); } catch (e) {}
