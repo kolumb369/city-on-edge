@@ -1,12 +1,12 @@
-.map-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  background: #09090e !important;
+#mapView {
+  height: 100dvh;
+  max-width: 440px;
+  margin: 0 auto;
   padding: 12px 12px 18px;
+  background: #09090e;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   overflow-y: auto;
 }
 .map-head {
@@ -16,50 +16,41 @@
   gap: 8px;
 }
 .map-head b {
-  font-size: 12.5px;
+  font-size: 13px;
   letter-spacing: 0.08em;
   color: #f7df99;
 }
 .ua-map-wrap {
-  width: 100%;
-  background: #111119;
-  border: 1px solid rgba(216, 180, 90, 0.35);
-  border-radius: 14px;
-  padding: 6px;
+  background: #11111a;
+  border: 1px solid rgba(216, 180, 90, 0.4);
+  border-radius: 16px;
+  padding: 8px;
 }
 .ua-map-svg {
   width: 100%;
   height: auto;
   display: block;
 }
-.ua-reg {
+.ua-oblast {
   stroke: #09090e;
-  stroke-width: 1.5;
+  stroke-width: 1.1;
   cursor: pointer;
-  transition: opacity 0.15s;
 }
-.ua-reg.sel {
+.ua-oblast.sel {
   stroke: #f7df99;
-  stroke-width: 2.8;
-}
-.ua-lbl {
-  font-size: 7.4px;
-  fill: #faf5ea;
-  font-weight: 800;
-  text-anchor: middle;
-  pointer-events: none;
+  stroke-width: 2.2;
 }
 .reg-box {
-  padding: 11px 12px;
+  padding: 12px;
   border-radius: 14px;
   background: #151420;
   border: 1px solid rgba(216, 180, 90, 0.45);
-  font-size: 12px;
-  line-height: 1.42;
+  font-size: 12.5px;
+  line-height: 1.45;
 }
 .reg-acts {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
-  margin-top: 8px;
+  margin-top: 9px;
 }

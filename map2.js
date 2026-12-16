@@ -1,124 +1,134 @@
 (function () {
-  var KEY = "ua_regions_v2";
+  var KEY = "ua_geo_rates_v3";
   var GOAL = 10;
-  var REGS = [
-    { id: "vol", n: "Волинська", sh: "ВОЛ", kw: /волин|луцьк/i, ova: "Голова ОВА", mayor: "Мер Луцька", rate: 60, pts: "48,38 92,36 96,76 46,78" },
-    { id: "riv", n: "Рівненська", sh: "РІВ", kw: /рівн/i, ova: "Голова ОВА", mayor: "Мер Рівного", rate: 59, pts: "94,36 142,36 140,80 96,76" },
-    { id: "zhy", n: "Житомирська", sh: "ЖИТ", kw: /житомир/i, ova: "Голова ОВА", mayor: "Мер Житомира", rate: 57, pts: "142,36 196,40 192,92 140,80" },
-    { id: "kyv", n: "Київська", sh: "КИЇВ", kw: /київ|києв/i, ova: "Голова ОВА", mayor: "Мер Києва", rate: 61, pts: "196,40 248,46 244,98 192,92" },
-    { id: "chn", n: "Чернігівська", sh: "ЧРН", kw: /чернігів/i, ova: "Голова ОВА", mayor: "Мер Чернігова", rate: 52, pts: "248,24 306,28 302,78 244,74" },
-    { id: "sum", n: "Сумська", sh: "СУМ", kw: /сум/i, ova: "Голова ОВА", mayor: "Мер Сум", rate: 46, pts: "306,28 358,44 348,92 302,78" },
-    { id: "lvi", n: "Львівська", sh: "ЛЬВ", kw: /львів/i, ova: "Голова ОВА", mayor: "Мер Львова", rate: 66, pts: "30,78 82,78 78,124 26,118" },
-    { id: "ter", n: "Тернопільська", sh: "ТЕР", kw: /тернопіл/i, ova: "Голова ОВА", mayor: "Мер Тернополя", rate: 62, pts: "82,78 118,80 116,124 78,124" },
-    { id: "khm", n: "Хмельницька", sh: "ХМЕ", kw: /хмельниц/i, ova: "Голова ОВА", mayor: "Мер Хмельницького", rate: 65, pts: "118,80 156,82 154,132 116,124" },
-    { id: "vin", n: "Вінницька", sh: "ВІН", kw: /вінниц/i, ova: "Голова ОВА", mayor: "Мер Вінниці", rate: 63, pts: "156,82 208,92 202,142 154,132" },
-    { id: "chk", n: "Черкаська", sh: "ЧРК", kw: /черкас/i, ova: "Голова ОВА", mayor: "Мер Черкас", rate: 60, pts: "208,92 266,98 258,136 202,130" },
-    { id: "pol", n: "Полтавська", sh: "ПОЛ", kw: /полтав/i, ova: "Голова ОВА", mayor: "Мер Полтави", rate: 58, pts: "266,78 332,84 326,128 258,122" },
-    { id: "kha", n: "Харківська", sh: "ХАР", kw: /харків/i, ova: "Голова ОВА", mayor: "Мер Харкова", rate: 48, pts: "332,84 394,94 386,144 326,128" },
-    { id: "zak", n: "Закарпатська", sh: "ЗАК", kw: /закарпат|ужгород/i, ova: "Голова ОВА", mayor: "Мер Ужгорода", rate: 61, pts: "12,118 52,122 46,154 10,144" },
-    { id: "iva", n: "Ів.-Франківська", sh: "ІФ", kw: /франків/i, ova: "Голова ОВА", mayor: "Мер Ів.-Франківська", rate: 64, pts: "52,122 92,124 88,162 46,154" },
-    { id: "chv", n: "Чернівецька", sh: "ЧВЦ", kw: /чернівц/i, ova: "Голова ОВА", mayor: "Мер Чернівців", rate: 60, pts: "92,124 146,132 142,158 88,162" },
-    { id: "kir", n: "Кіровоградська", sh: "КІР", kw: /кіровоград|кропивниц/i, ova: "Голова ОВА", mayor: "Мер Кропивницького", rate: 59, pts: "202,130 278,136 272,172 198,166" },
-    { id: "dni", n: "Дніпропетровська", sh: "ДНІ", kw: /дніпр|крив/i, ova: "Голова ОВА", mayor: "Мер Дніпра", rate: 56, pts: "278,128 346,134 340,178 272,172" },
-    { id: "lug", n: "Луганська", sh: "ЛУГ", kw: /луган/i, ova: "Військ. адмін.", mayor: "Штаб відновлення", rate: 26, pts: "394,94 434,114 422,166 386,148" },
-    { id: "don", n: "Донецька", sh: "ДОН", kw: /донец/i, ova: "Військ. адмін.", mayor: "Голови громад", rate: 34, pts: "346,134 386,144 382,198 340,178" },
-    { id: "ode", n: "Одеська", sh: "ОДЕ", kw: /одес/i, ova: "Голова ОВА", mayor: "Мер Одеси", rate: 55, pts: "148,158 212,166 196,226 142,216" },
-    { id: "myk", n: "Миколаївська", sh: "МИК", kw: /миколаїв/i, ova: "Голова ОВА", mayor: "Мер Миколаєва", rate: 53, pts: "212,166 266,172 256,212 204,206" },
-    { id: "khe", n: "Херсонська", sh: "ХЕР", kw: /херсон/i, ova: "Голова ОВА", mayor: "Мер Херсона", rate: 42, pts: "256,174 316,182 308,220 250,212" },
-    { id: "zap", n: "Запорізька", sh: "ЗАП", kw: /запоріз|запоріж/i, ova: "Голова ОВА", mayor: "Мер Запоріжжя", rate: 45, pts: "316,178 364,186 352,222 308,214" },
-    { id: "crm", n: "АР Крим", sh: "КРИМ", kw: /крим/i, ova: "Представництво", mayor: "Штаб деокупації", rate: 24, pts: "268,224 328,226 312,258 262,248" }
-  ];
-  var sel = 3;
+  var GEO_URL = "https://githubusercontent.com";
+  var geoCache = null;
+  var selName = "Хмельницька область";
   var lastTurn = 0;
 
-  function loadRegs() {
-    try {
-      var s = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (s && s.length === REGS.length) return s;
-    } catch (e) {}
-    return REGS.map(function (r) { return { id: r.id, rate: r.rate, ova: r.ova }; });
+  function loadRates() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; }
   }
-  function saveRegs(arr) {
-    try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch (e) {}
+  function saveRates(obj) {
+    try { localStorage.setItem(KEY, JSON.stringify(obj)); } catch (e) {}
   }
-  function centerOf(pts) {
-    var pairs = pts.split(" ").map(function (p) { return p.split(",").map(Number); });
-    var x = 0, y = 0;
-    pairs.forEach(function (p) { x += p[0]; y += p[1]; });
-    return [Math.round(x / pairs.length), Math.round(y / pairs.length) + 2];
+  function defaultRate(name) {
+    if (/крим|севастопол/i.test(name)) return 24;
+    if (/луган/i.test(name)) return 26;
+    if (/донец/i.test(name)) return 34;
+    if (/херсон|запоріз|сум|харків/i.test(name)) return 46;
+    return 60;
   }
-  function fillByRate(v) {
+  function colorFor(v) {
     if (v <= 34) return "#7f1d1d";
     if (v <= 48) return "#92400e";
     if (v <= 60) return "#1e4d3b";
     return "#256d4f";
   }
-  function applyTurnToRegions() {
+  function proj(lon, lat) {
+    var x = (lon - 22.0) * 23.2 + 8;
+    var y = (52.45 - lat) * 34.5 + 8;
+    return [x.toFixed(1), y.toFixed(1)];
+  }
+  function geomToPath(geom) {
+    var polys = geom.type === "Polygon" ? [geom.coordinates] : geom.coordinates;
+    return polys.map(function (poly) {
+      return poly.map(function (ring) {
+        return ring.map(function (pt, idx) {
+          var p = proj(pt[0], pt[1]);
+          return (idx === 0 ? "M" : "L") + p[0] + "," + p[1];
+        }).join("") + "Z";
+      }).join("");
+    }).join("");
+  }
+  function getName(feat) {
+    var pr = feat.properties || {};
+    return pr.name_uk || pr.NAME_1 || pr.name || "Область";
+  }
+  function updateByTurn() {
     var st = null;
     try { st = JSON.parse(localStorage.getItem("dictator_save_v2") || "null"); } catch (e) {}
-    if (!st || st.m === lastTurn) return;
+    if (!st || st.m === lastTurn || !geoCache) return;
     lastTurn = st.m;
-    var regs = loadRegs();
-    var q = (st.cur && st.cur.item && st.cur.item.q) || "";
+    var rates = loadRates();
+    var q = ((st.cur && st.cur.item && st.cur.item.q) || "").toLowerCase();
     var avg = Math.round((st.fac.police + st.fac.biz + st.fac.civ + st.fac.opp + st.fac.army + st.fac.mafia) / 6);
-    var delta = avg >= 52 ? 1 : -2;
-    REGS.forEach(function (meta, idx) {
-      var hit = meta.kw.test(q);
-      var d = hit ? (avg >= 50 ? 4 : -5) : (idx % 3 === st.m % 3 ? delta : 0);
-      regs[idx].rate = Math.max(5, Math.min(100, regs[idx].rate + d));
+    geoCache.features.forEach(function (f) {
+      var nm = getName(f);
+      var stem = nm.toLowerCase().split(" ")[0].slice(0, 5);
+      var cur = rates[nm] !== undefined ? rates[nm] : defaultRate(nm);
+      if (stem && q.indexOf(stem) !== -1) cur += avg >= 50 ? 4 : -5;
+      else cur += avg >= 54 ? 1 : (avg <= 44 ? -1 : 0);
+      rates[nm] = Math.max(5, Math.min(100, cur));
     });
-    saveRegs(regs);
+    saveRates(rates);
   }
-  function toggleMap() {
-    var existing = document.getElementById("uaMapOverlay");
-    if (existing) { existing.remove(); return; }
-    var regs = loadRegs();
-    var wrap = document.createElement("div");
-    wrap.id = "uaMapOverlay";
-    wrap.className = "map-overlay";
-    var polys = REGS.map(function (r, i) {
-      var c = centerOf(r.pts);
-      var rate = regs[i].rate;
-      return '<polygon class="ua-reg' + (i === sel ? " sel" : "") + '" data-ri="' + i + '" points="' + r.pts + '" fill="' + fillByRate(rate) + '"/>' +
-        '<text class="ua-lbl" x="' + c[0] + '" y="' + c[1] + '">' + r.sh + '</text>';
-    }).join("");
-    var meta = REGS[sel], stReg = regs[sel];
-    wrap.innerHTML =
-      '<div class="map-head"><b>МАПА УКРАЇНИ · РЕЙТИНГ ОБЛАСТЕЙ</b><button type="button" class="gear-btn" id="closeMapBtn">СХОВАТИ</button></div>' +
-      '<div class="ua-map-wrap"><svg class="ua-map-svg" viewBox="0 16 442 248">' + polys + '</svg></div>' +
+  function ensureView() {
+    var v = document.getElementById("mapView");
+    if (!v) {
+      v = document.createElement("main");
+      v.id = "mapView";
+      v.hidden = true;
+      document.body.appendChild(v);
+    }
+    return v;
+  }
+  function renderMapTab() {
+    var view = ensureView();
+    var rates = loadRates();
+    var paths = geoCache ? geoCache.features.map(function (f) {
+      var nm = getName(f);
+      var r = rates[nm] !== undefined ? rates[nm] : defaultRate(nm);
+      return '<path class="ua-oblast' + (nm === selName ? " sel" : "") + '" data-nm="' + nm.replace(/"/g, "") + '" d="' + geomToPath(f.geometry) + '" fill="' + colorFor(r) + '"/>';
+    }).join("") : "";
+    var curRate = rates[selName] !== undefined ? rates[selName] : defaultRate(selName);
+    view.innerHTML =
+      '<div class="map-head"><b>МАПА УКРАЇНИ</b><button type="button" class="gear-btn" id="backToGame">ДО ГРИ</button></div>' +
+      '<div class="ua-map-wrap">' + (geoCache ? '<svg class="ua-map-svg" viewBox="0 0 440 292">' + paths + '</svg>' : '<div style="padding:20px;text-align:center;font-size:12px">Завантаження кордонів областей…</div>') + '</div>' +
       '<div class="reg-box">' +
-        '<b>' + meta.n + '</b> · рейтинг довіри: <b>' + stReg.rate + '%</b><br>' +
-        stReg.ova + ' · ' + meta.mayor +
+        '<b>' + selName + '</b><br>Рейтинг довіри в регіоні: <b>' + curRate + '%</b>' +
         '<div class="reg-acts">' +
-          '<button type="button" class="s-btn" id="regFund">Субвенція (-80 млн, +8%)</button>' +
-          '<button type="button" class="s-btn" id="regSwap">Змінити голову ОВА (+5%)</button>' +
+          '<button type="button" class="s-btn" id="subvBtn">Субвенція (-80 млн, +8%)</button>' +
+          '<button type="button" class="s-btn" id="ovaBtn">Змінити голову ОВА (+5%)</button>' +
         '</div>' +
       '</div>';
-    document.body.appendChild(wrap);
-    document.getElementById("closeMapBtn").onclick = function () { wrap.remove(); };
-    wrap.querySelectorAll("[data-ri]").forEach(function (el) {
-      el.onclick = function () { sel = Number(el.getAttribute("data-ri")); wrap.remove(); toggleMap(); };
+    document.getElementById("backToGame").onclick = function () {
+      view.hidden = true;
+      document.getElementById("stage").hidden = false;
+    };
+    view.querySelectorAll("[data-nm]").forEach(function (el) {
+      el.onclick = function () { selName = el.getAttribute("data-nm"); renderMapTab(); };
     });
-    document.getElementById("regFund").onclick = function () {
+    document.getElementById("subvBtn").onclick = function () {
       var st = null;
       try { st = JSON.parse(localStorage.getItem("dictator_save_v2") || "null"); } catch (e) {}
       if (st && st.b >= 8) {
         st.b -= 8;
-        regs[sel].rate = Math.min(100, regs[sel].rate + 8);
+        rates[selName] = Math.min(100, curRate + 8);
         localStorage.setItem("dictator_save_v2", JSON.stringify(st));
-        saveRegs(regs);
+        saveRates(rates);
       }
-      wrap.remove(); toggleMap();
+      renderMapTab();
     };
-    document.getElementById("regSwap").onclick = function () {
-      regs[sel].rate = Math.min(100, regs[sel].rate + 5);
-      regs[sel].ova = "Новий голова ОВА";
-      saveRegs(regs);
-      wrap.remove(); toggleMap();
+    document.getElementById("ovaBtn").onclick = function () {
+      rates[selName] = Math.min(100, curRate + 5);
+      saveRates(rates);
+      renderMapTab();
     };
   }
+  function openTab() {
+    document.getElementById("stage").hidden = true;
+    ensureView().hidden = false;
+    renderMapTab();
+    if (!geoCache) {
+      fetch(GEO_URL).then(function (r) { return r.json(); }).then(function (g) {
+        geoCache = g;
+        renderMapTab();
+      }).catch(function () {});
+    }
+  }
   function syncBtn() {
-    applyTurnToRegions();
+    updateByTurn();
     var hud = document.getElementById("hudNums");
     var st = null;
     try { st = JSON.parse(localStorage.getItem("dictator_save_v2") || "null"); } catch (e) {}
@@ -132,10 +142,8 @@
       hud.appendChild(btn);
     }
     btn.textContent = st.m >= GOAL ? "МАПА" : "МАПА " + st.m + "/" + GOAL;
-    btn.onclick = function () {
-      if (st.m >= GOAL) toggleMap();
-    };
+    btn.onclick = function () { if (st.m >= GOAL) openTab(); };
   }
-  document.addEventListener("click", function () { setTimeout(syncBtn, 230); });
+  document.addEventListener("click", function () { setTimeout(syncBtn, 220); });
   window.addEventListener("load", function () { setTimeout(syncBtn, 200); });
 })();
