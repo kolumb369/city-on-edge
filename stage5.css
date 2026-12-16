@@ -1,0 +1,22 @@
+.third-btn {
+  width: 100%;
+  margin-top: 7px;
+  padding: 11px 10px;
+  border-radius: 11px;
+  border: 1px solid #eab308;
+  background: linear-gradient(135deg, #422f0a, #271b06);
+  color: #fef08a;
+  font-size: 13px;
+  font-weight: 800;
+}
+.crush-btn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid #f87171;
+  background: #2f1015;
+  color: #fecaca;
+  font-size: 11.5px;
+  font-weight: 800;
+}
