@@ -1,0 +1,43 @@
+.news {
+  margin: 4px 0 0 !important;
+  font-size: 11.5px !important;
+  line-height: 1.32 !important;
+  color: #bfb6a6 !important;
+  background: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+.war-feed {
+  margin: 5px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: #e6decb !important;
+  font-size: 11px !important;
+}
+.fade-out {
+  display: none !important;
+}
+.milestone-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(216, 180, 90, 0.25), rgba(7, 7, 11, 0.92));
+  text-align: center;
+  padding: 24px;
+  cursor: pointer;
+}
+.milestone-pop b {
+  display: block;
+  font-size: 42px;
+  color: #f7df99;
+  letter-spacing: 0.08em;
+}
+.milestone-pop span {
+  display: block;
+  margin-top: 8px;
+  font-size: 15px;
+  color: #f4efe6;
+}

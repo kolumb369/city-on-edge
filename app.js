@@ -219,7 +219,7 @@
         nextCard();
       } else if (dead) { st.over = "Бунт: " + META[dead].n; tone(110, 0.25); }
       else if (st.b <= 0) { st.over = "Казна порожня"; tone(110, 0.25); }
-      else if (st.m >= 24) {
+      else if (false) {
         var vals = Object.keys(st.fac).map(function (fk) { return st.fac[fk]; });
         var title = "Баланс на межі";
         if (st.s >= 50) title = "Золотий кабінет";
