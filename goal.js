@@ -102,7 +102,12 @@
     track.firstChild.style.width = pct + "%";
   }
 
+  var updating = false;
   var observer = new MutationObserver(function () {
+    if (updating) return;
+    updating = true;
+    observer.disconnect();
+    try {
     injectCoverGoal();
     var raw = null;
     try { raw = JSON.parse(localStorage.getItem("dictator_save_v2") || "null"); } catch (e) {}
@@ -123,6 +128,10 @@
         pill.textContent = "Контракт: " + q.label.replace("{n}", raw.quest.left) + " → " + q.rewardText;
         body.prepend(pill);
       }
+    }
+    } finally {
+      updating = false;
+      observer.observe(document.documentElement, { childList: true, subtree: true });
     }
   });
 
