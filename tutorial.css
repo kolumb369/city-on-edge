@@ -1,0 +1,55 @@
+.tut-spot {
+  position: relative;
+  z-index: 55 !important;
+  outline: 2px solid #f4df9b !important;
+  box-shadow: 0 0 0 9999px rgba(6, 6, 10, 0.76), 0 0 22px rgba(244, 223, 155, 0.45) !important;
+  border-radius: 14px;
+}
+.tut-tip {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: 18px;
+  max-width: 412px;
+  margin: 0 auto;
+  z-index: 60;
+  background: #171522;
+  border: 1px solid rgba(216, 180, 90, 0.65);
+  border-radius: 16px;
+  padding: 13px 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+}
+.tut-step {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #d8b45a;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.tut-text {
+  font-size: 13.5px;
+  line-height: 1.42;
+  color: #f4efe6;
+  margin: 0 0 10px;
+}
+.tut-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tut-skip {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #bfb6a6;
+  font-size: 12px;
+  font-weight: 700;
+}
+.tut-next {
+  padding: 9px 16px;
+  border-radius: 10px;
+  background: #d8b45a;
+  color: #12100b;
+  font-size: 12px;
+  font-weight: 900;
+}
