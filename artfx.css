@@ -1,0 +1,73 @@
+.fac {
+  overflow: hidden;
+  transition: transform 0.14s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+.fac.pickable::after {
+  content: "";
+  position: absolute;
+  inset: -40% -80%;
+  background: linear-gradient(115deg, transparent 42%, rgba(244, 223, 155, 0.12) 50%, transparent 58%);
+  transform: translateX(-60%);
+  animation: foilSweep 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes foilSweep {
+  0%, 72% { transform: translateX(-65%); }
+  100% { transform: translateX(65%); }
+}
+.fac-ico {
+  width: 56px !important;
+  height: 56px !important;
+  background: #0d0e14 !important;
+  position: relative;
+}
+.avatar {
+  width: 82px !important;
+  height: 82px !important;
+  background: #0d0e14 !important;
+  animation: breath 3.4s ease-in-out infinite;
+}
+@keyframes breath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+.card {
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 85% 0%, rgba(212, 175, 55, 0.16), transparent 55%);
+  pointer-events: none;
+}
+.fx-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0;
+  animation: screenFlash 0.42s ease-out forwards;
+}
+.fx-flash.yes { background: radial-gradient(circle at center, rgba(34, 197, 94, 0.22), transparent 70%); }
+.fx-flash.no { background: radial-gradient(circle at center, rgba(239, 68, 68, 0.28), transparent 70%); }
+@keyframes screenFlash {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.fx-spark {
+  position: fixed;
+  left: 50%;
+  top: 56%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 45;
+  animation: sparkFly 0.62s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+}
+@keyframes sparkFly {
+  from { transform: translate(0, 0) scale(1.2); opacity: 1; }
+  to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+}
