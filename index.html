@@ -3,104 +3,226 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Диктатор: Місто</title>
+  <title>Диктатор: Українська версія</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 14px; font-family: system-ui, -apple-system, sans-serif; background: #14110f; color: #f5efe6; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #27223a 0%, #12101a 60%, #0b0a10 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
     .wrap { max-width: 460px; margin: 0 auto; }
-    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .badge { background: #26201c; border: 1px solid #4a3f35; border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 700; }
-    .factions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .fac { background: #211b17; border: 2px solid #4a3f35; border-radius: 12px; padding: 10px 6px; text-align: center; color: #f5efe6; }
-    .fac b { display: block; font-size: 12px; margin-bottom: 3px; }
-    .fac span { font-size: 18px; font-weight: 800; }
-    .bar { height: 5px; background: #120e0c; border-radius: 99px; overflow: hidden; margin-top: 5px; }
-    .bar > i { display: block; height: 100%; background: #eab308; transition: width 0.2s; }
-    .bar.low > i { background: #dc2626; }
-    .fac:disabled { opacity: 0.35; }
-    .fac.pickable { border-color: #eab308; }
-    .card { background: #211b17; border: 2px solid #5c4d3c; border-radius: 14px; padding: 18px 16px; min-height: 210px; display: flex; flex-direction: column; justify-content: space-between; }
-    .who { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #eab308; font-weight: 800; margin-bottom: 8px; }
-    .q { font-size: 17px; line-height: 1.42; margin-bottom: 18px; }
+    .hero {
+      background: linear-gradient(145deg, #241f36, #171424);
+      border: 2px solid #eab308;
+      border-radius: 18px;
+      padding: 18px 15px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .crest { width: 84px; height: 84px; margin: 0 auto 10px; }
+    .hero h1 { margin: 0; text-align: center; font-size: 22px; color: #fde047; letter-spacing: 0.02em; }
+    .hero p { margin: 6px 0 14px; text-align: center; font-size: 13px; color: #cbd5e1; line-height: 1.4; }
+    .pick-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .pick {
+      padding: 9px 6px;
+      border-radius: 11px;
+      border: 1px solid #3f3856;
+      background: #14111f;
+      color: #cbd5e1;
+      font-size: 11.5px;
+      text-align: center;
+    }
+    .pick b { display: block; color: #fff; font-size: 12.5px; margin-bottom: 2px; }
+    .pick.active { border-color: #facc15; background: #2d2647; color: #fef08a; }
+    .start-btn {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #eab308, #f59e0b);
+      color: #111827;
+      font-size: 15.5px;
+      font-weight: 800;
+    }
+    .top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .pill {
+      background: #1f1b2e;
+      border: 1px solid #453c63;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .factions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 12px; }
+    .fac {
+      background: #1b1728;
+      border: 2px solid #362f4d;
+      border-radius: 13px;
+      padding: 8px 6px;
+      text-align: center;
+      color: #f8fafc;
+      transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .fac.pickable { border-color: var(--c); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 35%, transparent); }
+    .fac.pickable:active { transform: scale(0.96); }
+    .fac:disabled { opacity: 0.34; }
+    .fac-ico { width: 32px; height: 32px; margin: 0 auto 3px; }
+    .fac b { display: block; font-size: 11.5px; }
+    .fac span { font-size: 16px; font-weight: 800; color: var(--c); }
+    .bar { height: 5px; background: #0d0b14; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .bar > i { display: block; height: 100%; background: var(--c); transition: width 0.25s; }
+    .bar.low > i { background: #ef4444; }
+    .card {
+      background: linear-gradient(160deg, #231e35, #171423);
+      border: 2px solid var(--c, #eab308);
+      border-radius: 16px;
+      padding: 15px;
+      min-height: 235px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: cardIn 0.2s ease;
+    }
+    @keyframes cardIn { from { opacity: 0.5; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .visitor { display: flex; align-items: center; gap: 11px; margin-bottom: 10px; }
+    .avatar { width: 62px; height: 62px; border-radius: 13px; overflow: hidden; border: 2px solid var(--c, #eab308); flex-shrink: 0; background: #100e18; }
+    .who { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--c, #facc15); font-weight: 800; }
+    .mood { font-size: 11.5px; color: #cbd5e1; margin-top: 2px; }
+    .q { font-size: 16px; line-height: 1.42; margin-bottom: 14px; color: #f8fafc; }
     .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn { padding: 13px 10px; border-radius: 10px; border: 1px solid #6b5a45; background: #30261f; color: #fff; font-size: 14px; font-weight: 700; }
-    .btn.yes { background: #1f4d36; border-color: #2f7a55; }
-    .btn.no { background: #5c1f1f; border-color: #993333; }
-    .log { margin-top: 10px; font-size: 13px; color: #c7b9a5; text-align: center; min-height: 20px; }
+    .btn { padding: 12px 10px; border-radius: 11px; border: 0; color: #fff; font-size: 14px; font-weight: 800; }
+    .btn.yes { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .btn.no { background: linear-gradient(135deg, #dc2626, #991b1b); }
+    .log {
+      margin-top: 10px;
+      background: #171423;
+      border: 1px solid #352e4b;
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      color: #fde68a;
+      text-align: center;
+      min-height: 36px;
+    }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="top">
-      <div class="badge" id="turnBox">Місяць 1</div>
-      <div class="badge" id="budgetBox">Казна: 60 млн</div>
+    <div id="startScreen" class="hero"></div>
+    <div id="gameScreen" hidden>
+      <div class="top">
+        <div class="pill" id="turnBox">Місяць 1</div>
+        <div class="pill" id="budgetBox">Казна: 60 млн</div>
+      </div>
+      <div class="factions" id="facBox"></div>
+      <div class="card" id="cardBox"></div>
+      <div class="log" id="logBox"></div>
     </div>
-    <div class="factions" id="facBox"></div>
-    <div class="card" id="cardBox"></div>
-    <div class="log" id="logBox">Оберіть фракцію для аудієнції</div>
   </div>
   <script>
-    const NAMES = { police: "Поліція", biz: "Бізнес", civ: "Громада", opp: "Опозиція", army: "Армія", family: "Рідня" };
+    const META = {
+      police: { name: "Поліція", color: "#38bdf8", bg: "#0c2d48", coat: "#1e3a8a", hat: "#0f172a" },
+      biz:    { name: "Бізнес", color: "#fbbf24", bg: "#3b2608", coat: "#334155", hat: "#78350f" },
+      civ:    { name: "Громада", color: "#4ade80", bg: "#0c3522", coat: "#166534", hat: "#3f6212" },
+      opp:    { name: "Опозиція", color: "#c084fc", bg: "#2e1049", coat: "#4c1d95", hat: "#1f2937" },
+      army:   { name: "Армія", color: "#a3e635", bg: "#1f2e12", coat: "#365314", hat: "#1a2e05" },
+      family: { name: "Рідня", color: "#fb7185", bg: "#421122", coat: "#881337", hat: "#4c0519" }
+    };
+    const MODES = [
+      { id: "soft", title: "М’який", desc: "Старт 65", val: 65, budget: 75 },
+      { id: "std", title: "Класика", desc: "Старт 55", val: 55, budget: 60 },
+      { id: "hard", title: "Хунта", desc: "Старт 45", val: 45, budget: 45 }
+    ];
     let deck = {};
-    let st = {};
+    let modeId = "std";
+    let st = null;
+
     function clamp(v) { return Math.max(0, Math.min(100, v)); }
-    function reset() {
-      st = { month: 1, budget: 60, fac: { police: 55, biz: 55, civ: 55, opp: 55, army: 55, family: 55 }, last: null, current: null, over: null, log: "Оберіть фракцію для аудієнції" };
-      render();
+    function portraitSvg(k) {
+      const m = META[k];
+      return `<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="${m.bg}"/><circle cx="40" cy="34" r="14" fill="#f3c69f"/><path d="M14 80c4-20 15-26 26-26s22 6 26 26" fill="${m.coat}"/><path d="M24 27c2-12 30-12 32 0z" fill="${m.hat}"/><rect x="26" y="25" width="28" height="4" rx="2" fill="${m.color}"/><circle cx="35" cy="34" r="2" fill="#111"/><circle cx="45" cy="34" r="2" fill="#111"/><rect x="34" y="42" width="12" height="2.5" rx="1" fill="#7c2d12"/></svg>`;
     }
-    function openFaction(key) {
-      if (st.current || st.over || key === st.last) return;
-      const list = deck[key];
-      const item = list[Math.floor(Math.random() * list.length)];
-      st.current = { key, item };
-      st.last = key;
-      render();
+    function moodText(v) {
+      if (v >= 70) return "Лояльні";
+      if (v >= 40) return "Обережні";
+      return "На межі бунту";
+    }
+    function renderStart() {
+      document.getElementById("startScreen").hidden = false;
+      document.getElementById("gameScreen").hidden = true;
+      document.getElementById("startScreen").innerHTML = `
+        <div class="crest"><svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="42" fill="#1e1b2e" stroke="#facc15" stroke-width="4"/><polygon points="45,14 54,34 76,36 59,51 64,73 45,61 26,73 31,51 14,36 36,34" fill="#eab308"/></svg></div>
+        <h1>ДИКТАТОР: МІСТО</h1>
+        <p>Балансуйте між 6 фракціями щомісяця. Не кличте одну групу двічі поспіль і не дайте жодній шкалі впасти до нуля.</p>
+        <div class="pick-row">${MODES.map((m) => `<button class="pick ${modeId === m.id ? "active" : ""}" data-m="${m.id}"><b>${m.title}</b>${m.desc}</button>`).join("")}</div>
+        <button class="start-btn" id="goBtn">Почати правління</button>`;
+      document.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { modeId = b.dataset.m; renderStart(); });
+      document.getElementById("goBtn").onclick = startGame;
+    }
+    function startGame() {
+      const m = MODES.find((x) => x.id === modeId);
+      const v = m.val;
+      st = { month: 1, budget: m.budget, fac: { police: v, biz: v, civ: v, opp: v, army: v, family: v }, last: null, current: null, over: null, log: "Оберіть підсвічену фракцію для аудієнції" };
+      renderGame();
+    }
+    function openFaction(k) {
+      if (st.current || st.over || k === st.last) return;
+      const list = deck[k];
+      st.current = { key: k, item: list[Math.floor(Math.random() * list.length)] };
+      st.last = k;
+      renderGame();
     }
     function answer(side) {
       const eff = st.current.item[side].e;
-      const changes = [];
+      const out = [];
       for (const [k, d] of Object.entries(eff)) {
-        if (k === "budget") {
-          st.budget = Math.max(0, st.budget + d);
-          changes.push(`Казна ${d > 0 ? "+" : ""}${d}`);
-        } else {
-          st.fac[k] = clamp(st.fac[k] + d);
-          changes.push(`${NAMES[k]} ${d > 0 ? "+" : ""}${d}`);
-        }
+        const arrow = d > 0 ? "▲" : "▼";
+        if (k === "budget") { st.budget = Math.max(0, st.budget + d); out.push(`Казна ${arrow}${Math.abs(d)}`); }
+        else { st.fac[k] = clamp(st.fac[k] + d); out.push(`${META[k].name} ${arrow}${Math.abs(d)}`); }
       }
-      st.log = changes.join(" • ");
+      st.log = out.join(" • ");
       st.current = null;
       const rebel = Object.entries(st.fac).find(([, v]) => v <= 0);
-      if (rebel) st.over = `Бунт фракції: ${NAMES[rebel[0]]}`;
+      if (rebel) st.over = `Бунт: ${META[rebel[0]].name}`;
       else if (st.budget <= 0) st.over = "Казна порожня — переворот";
       else st.month += 1;
-      render();
+      renderGame();
     }
-    function render() {
+    function renderGame() {
+      document.getElementById("startScreen").hidden = true;
+      document.getElementById("gameScreen").hidden = false;
       document.getElementById("turnBox").textContent = `Місяць ${st.month}`;
       document.getElementById("budgetBox").textContent = `Казна: ${st.budget} млн`;
       document.getElementById("logBox").textContent = st.log;
       document.getElementById("facBox").innerHTML = Object.entries(st.fac).map(([k, v]) => {
-        const canPick = !st.current && !st.over && k !== st.last;
-        return `<button class="fac ${canPick ? "pickable" : ""}" data-k="${k}" ${canPick ? "" : "disabled"}><b>${NAMES[k]}</b><span>${v}</span><div class="bar ${v <= 25 ? "low" : ""}"><i style="width:${v}%"></i></div></button>`;
+        const can = !st.current && !st.over && k !== st.last;
+        return `<button class="fac ${can ? "pickable" : ""}" style="--c:${META[k].color}" data-k="${k}" ${can ? "" : "disabled"}><div class="fac-ico">${portraitSvg(k)}</div><b>${META[k].name}</b><span>${v}</span><div class="bar ${v <= 25 ? "low" : ""}"><i style="width:${v}%"></i></div></button>`;
       }).join("");
       document.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => openFaction(b.dataset.k));
       const box = document.getElementById("cardBox");
       if (st.over) {
-        box.innerHTML = `<div class="who">Кінець правління</div><div class="q">${st.over}. Протримано місяців: <b>${st.month}</b>.</div><button class="btn yes" id="reBtn">Почати заново</button>`;
-        document.getElementById("reBtn").onclick = reset;
+        box.style.setProperty("--c", "#ef4444");
+        box.innerHTML = `<div class="who">Кінець правління</div><div class="q">${st.over}. Витримано місяців: <b>${st.month}</b>.</div><button class="start-btn" id="reBtn">Нова партія</button>`;
+        document.getElementById("reBtn").onclick = renderStart;
         return;
       }
       if (!st.current) {
-        box.innerHTML = `<div class="who">Приймальня</div><div class="q">Натисніть на підсвічену фракцію вгорі, щоб прийняти її представника. Одну й ту саму групу не можна кликати двічі поспіль.</div>`;
+        box.style.setProperty("--c", "#eab308");
+        box.innerHTML = `<div class="who">Зала прийомів</div><div class="q">Натисніть на будь-яку підсвічену фракцію вгорі, щоб заслухати її вимогу.</div>`;
         return;
       }
       const { key, item } = st.current;
-      box.innerHTML = `<div><div class="who">${NAMES[key]}</div><div class="q">${item.q}</div></div><div class="btns"><button class="btn yes" id="yBtn">${item.yes.t}</button><button class="btn no" id="nBtn">${item.no.t}</button></div>`;
+      box.style.setProperty("--c", META[key].color);
+      box.innerHTML = `<div><div class="visitor"><div class="avatar">${portraitSvg(key)}</div><div><div class="who">${META[key].name}</div><div class="mood">${moodText(st.fac[key])} (${st.fac[key]}/100)</div></div></div><div class="q">${item.q}</div></div><div class="btns"><button class="btn yes" id="yBtn">${item.yes.t}</button><button class="btn no" id="nBtn">${item.no.t}</button></div>`;
       document.getElementById("yBtn").onclick = () => answer("yes");
       document.getElementById("nBtn").onclick = () => answer("no");
     }
-    fetch("./events.json").then((r) => r.json()).then((d) => { deck = d; reset(); });
+    fetch("./events.json").then((r) => r.json()).then((d) => { deck = d; renderStart(); });
   </script>
 </body>
 </html>
