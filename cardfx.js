@@ -39,44 +39,62 @@
     army:,
     mafia: [165, 131]
   };
+  var PITCH = { police: 0.9, biz: 0.95, civ: 1.0, opp: 1.15, army: 0.78, mafia: 0.72 };
+  var audioCtx = null;
   var lastKeySig = "";
 
-  function playFactionSound(fk) {
+  function getCtx() {
+    if (!audioCtx) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+
+  function soundOn() {
     try {
-      var prefs = JSON.parse(localStorage.getItem("dictator_prefs_v2") || "{}");
-      if (prefs.sound === false) return;
+      var p = JSON.parse(localStorage.getItem("dictator_prefs_v2") || "{}");
+      return p.sound !== false;
+    } catch (e) { return true; }
+  }
+
+  function playFactionSound(fk) {
+    if (!soundOn()) return;
+    try {
+      var ctx = getCtx();
+      if (!ctx) return;
       var pair = TONES[fk] ||;
-      var ctx = new (window.AudioContext || window.webkitAudioContext)();
       pair.forEach(function (freq, idx) {
         var o = ctx.createOscillator();
         var g = ctx.createGain();
         o.type = fk === "army" || fk === "mafia" ? "sawtooth" : "triangle";
         o.frequency.value = freq;
-        var t0 = ctx.currentTime + idx * 0.09;
-        g.gain.setValueAtTime(0.05, t0);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
+        var t0 = ctx.currentTime + idx * 0.1;
+        g.gain.setValueAtTime(0.11, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.19);
         o.connect(g);
         g.connect(ctx.destination);
         o.start(t0);
-        o.stop(t0 + 0.15);
+        o.stop(t0 + 0.2);
       });
     } catch (e) {}
   }
 
-  function speakQuote(text) {
+  function speakQuote(fk, text) {
+    if (!soundOn() || !window.speechSynthesis) return;
     try {
-      var prefs = JSON.parse(localStorage.getItem("dictator_prefs_v2") || "{}");
-      if (prefs.sound === false || !window.speechSynthesis) return;
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text.replace(/[«»]/g, ""));
       u.lang = "uk-UA";
-      u.rate = 1.04;
-      u.volume = 0.65;
+      u.pitch = PITCH[fk] || 1.0;
+      u.rate = 1.02;
+      u.volume = 0.9;
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
 
-  function applyFx() {
+  function applyFx(forceSpeak) {
     var st = null;
     try { st = JSON.parse(localStorage.getItem("dictator_save_v2") || "null"); } catch (e) {}
     var card = document.getElementById("activeCard");
@@ -84,7 +102,7 @@
     if (!st || st.over || !st.cur || !card || !body) return;
     var fk = st.cur.k;
     var sig = st.m + ":" + fk + ":" + (st.cur.item.q || "").slice(0, 20);
-    if (sig === lastKeySig) return;
+    if (!forceSpeak && sig === lastKeySig && body.querySelector(".voice-line")) return;
     lastKeySig = sig;
 
     card.querySelectorAll(".fx-layer").forEach(function (n) { n.remove(); });
@@ -104,10 +122,11 @@
     qEl.textContent = quote;
 
     playFactionSound(fk);
-    speakQuote(quote);
+    speakQuote(fk, quote);
   }
 
-  document.addEventListener("click", function () { setTimeout(applyFx, 250); });
-  document.addEventListener("touchend", function () { setTimeout(applyFx, 270); });
-  window.addEventListener("load", function () { setTimeout(applyFx, 260); });
+  document.addEventListener("pointerdown", function () { getCtx(); }, { passive: true });
+  document.addEventListener("click", function () { setTimeout(function () { applyFx(false); }, 250); });
+  document.addEventListener("touchend", function () { setTimeout(function () { applyFx(false); }, 270); });
+  window.addEventListener("load", function () { setTimeout(function () { applyFx(false); }, 260); });
 })();
