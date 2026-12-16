@@ -15,29 +15,58 @@
   color: #e6decb !important;
   font-size: 11px !important;
 }
-.fade-out {
-  display: none !important;
-}
+.fade-out { display: none !important; }
 .milestone-pop {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 90;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle, rgba(216, 180, 90, 0.25), rgba(7, 7, 11, 0.92));
+  padding: 20px;
+  background: radial-gradient(circle at 50% 42%, rgba(216, 180, 90, 0.28), rgba(7, 7, 11, 0.94) 70%);
+}
+.ms-card {
+  width: 100%;
+  max-width: 340px;
+  padding: 26px 20px 22px;
+  border-radius: 22px;
+  background: linear-gradient(170deg, #211d2d, #111018);
+  outline: 1px solid rgba(216, 180, 90, 0.65);
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.78);
   text-align: center;
-  padding: 24px;
-  cursor: pointer;
 }
-.milestone-pop b {
-  display: block;
-  font-size: 42px;
+.ms-wreath { position: relative; width: 152px; height: 122px; margin: 0 auto 8px; }
+.ms-wreath svg { width: 100%; height: 100%; display: block; }
+.ms-num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 10px;
+  font-size: 46px;
+  font-weight: 900;
   color: #f7df99;
-  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 4px 16px rgba(216, 180, 90, 0.45);
 }
-.milestone-pop span {
-  display: block;
-  margin-top: 8px;
-  font-size: 15px;
+.ms-title { font-size: 12px; font-weight: 800; letter-spacing: 0.18em; color: #d8b45a; }
+.ms-bonus {
+  margin: 12px 0 18px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(216, 180, 90, 0.14);
+  outline: 1px solid rgba(216, 180, 90, 0.36);
   color: #f4efe6;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ms-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 13px;
+  background: #d8b45a;
+  color: #12100b;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
 }

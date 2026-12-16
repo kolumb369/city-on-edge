@@ -76,16 +76,51 @@
     try { localStorage.setItem(REC_KEY, JSON.stringify(top)); } catch (e) {}
   }
 
+  function wreathSvg() {
+    var leaves = "";
+    for (var i = 0; i < 6; i++) {
+      var a = 148 + i * 16, r = a * Math.PI / 180;
+      var lx = 76 + Math.cos(r) * 52, ly = 64 + Math.sin(r) * 44;
+      var rx = 152 - lx;
+      leaves += '<ellipse cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" rx="9" ry="4.5" transform="rotate(' + (a - 90) + ' ' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ')" fill="#e4be62"/>';
+      leaves += '<ellipse cx="' + rx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" rx="9" ry="4.5" transform="rotate(' + (90 - a) + ' ' + rx.toFixed(1) + ' ' + ly.toFixed(1) + ')" fill="#e4be62"/>';
+    }
+    return '<svg viewBox="0 0 152 122"><path d="M40 94 C18 70 22 30 56 16 M112 94 C134 70 130 30 96 16" fill="none" stroke="#b98f2f" stroke-width="2.5" stroke-linecap="round"/>' + leaves + '<path d="M58 104 L76 96 L94 104 L88 112 L76 105 L64 112 Z" fill="#d8b45a"/></svg>';
+  }
+
   function showBadge(m) {
-    var old = document.getElementById("msPop");
-    if (old) old.remove();
+    if (document.getElementById("msPop")) return;
+    var bonusB = 8 + Math.min(12, Math.floor(m / 5) * 2);
+    var bonusF = 6;
+    var lowName = "";
+    try {
+      var st = JSON.parse(localStorage.getItem("dictator_save_v2") || "null");
+      if (st && st.fac && st.lastRewardM !== m) {
+        st.lastRewardM = m;
+        st.b = (st.b || 0) + bonusB;
+        var lowK = Object.keys(st.fac).sort(function (a, b) { return st.fac[a] - st.fac[b]; })[0];
+        st.fac[lowK] = Math.min(100, (st.fac[lowK] || 0) + bonusF);
+        lowName = lowK.toUpperCase();
+        localStorage.setItem("dictator_save_v2", JSON.stringify(st));
+        var spans = document.querySelectorAll("#hudNums span");
+        if (spans[1]) spans[1].textContent = "КАЗНА " + st.b + " МЛН";
+      }
+    } catch (e) {}
     var el = document.createElement("div");
     el.id = "msPop";
     el.className = "milestone-pop";
-    el.innerHTML = "<div><b>" + m + " МІС.</b><span>Відзнака стійкості</span></div>";
+    el.innerHTML =
+      '<div class="ms-card">' +
+      '<div class="ms-wreath">' + wreathSvg() + '<div class="ms-num">' + m + '</div></div>' +
+      '<div class="ms-title">МІСЯЦІВ СТІЙКОСТІ</div>' +
+      '<div class="ms-bonus">Бонус: +' + bonusB + ' МЛН у казну' + (lowName ? ' · +' + bonusF + ' ' + lowName : '') + '</div>' +
+      '<button type="button" class="ms-btn" id="msContBtn">ПРОДОВЖИТИ</button>' +
+      '</div>';
     document.body.appendChild(el);
-    el.onclick = function () { el.remove(); };
-    setTimeout(function () { el.remove(); }, 1300);
+    document.getElementById("msContBtn").onclick = function (ev) {
+      ev.stopPropagation();
+      el.remove();
+    };
   }
 
   function sync() {
