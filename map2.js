@@ -1,6 +1,6 @@
 (function () {
   var KEY = "ua_regions_v1";
-  var GOAL = 50;
+  var GOAL = 10;
   var BASE = [
     ["Київ", "Столична ОВА", "Мер Києва", 62, "Тил / центр"],
     ["Київська", "Голова ОВА", "Мер Білої Церкви", 58, "Відновлення мереж"],
@@ -53,7 +53,7 @@
     wrap.className = "map-overlay";
     var cur = regs[sel];
     wrap.innerHTML =
-      '<div class="map-head"><b>РІВЕНЬ 2 · МАПА УКРАЇНИ ТА ВЕРТИКАЛЬ</b><button type="button" class="gear-btn" id="closeMapBtn">НАЗАД</button></div>' +
+      '<div class="map-head"><b>ПІСЛЯ 10 ХОДІВ · МАПА УКРАЇНИ</b><button type="button" class="gear-btn" id="closeMapBtn">НАЗАД</button></div>' +
       '<div class="map-grid">' + regs.map(function (r, i) {
         return '<button type="button" class="reg-tile' + (i === sel ? " sel" : "") + (r.occ ? " occ" : "") + '" data-ri="' + i + '">' +
           r.n + '<small>' + r.rate + '%</small></button>';

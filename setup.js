@@ -26,16 +26,10 @@
       ROLES.map(function (it) {
         return '<button type="button" class="s-btn" data-cr="' + it.id + '">' + it.t + (r === it.id ? " ✓" : "") + "</button>";
       }).join("") +
-      "<h2>СЕЗОН КАМПАНІЇ</h2>" +
-      SEASONS.map(function (it) {
-        return '<button type="button" class="s-btn" data-cs="' + it.id + '">' + it.t + (s === it.id ? " ✓" : "") + "</button>";
-      }).join("") +
+      
       '<button type="button" class="s-btn close" id="cOptClose">ГОТОВО</button>';
     box.querySelectorAll("[data-cr]").forEach(function (b) {
       b.onclick = function () { localStorage.setItem(ROLE_KEY, b.dataset.cr); openCoverOpts(); };
-    });
-    box.querySelectorAll("[data-cs]").forEach(function (b) {
-      b.onclick = function () { localStorage.setItem(SUB_KEY, "1"); localStorage.setItem(ACT_KEY, b.dataset.cs); location.reload(); };
     });
     document.getElementById("cOptClose").onclick = function () { sh.hidden = true; };
   }

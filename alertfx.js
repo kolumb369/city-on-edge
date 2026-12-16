@@ -175,21 +175,7 @@
   }
 
   document.addEventListener("click", function (e) {
-    if (e.target && e.target.id === "menuBtn") {
-      setTimeout(function () {
-        var card = document.getElementById("sheetCard");
-        var closeBtn = document.getElementById("sClose");
-        if (!card || !closeBtn || document.getElementById("recBox")) return;
-        var list = [];
-        try { list = JSON.parse(localStorage.getItem(REC_KEY) || "[]"); } catch (err) {}
-        var div = document.createElement("div");
-        div.id = "recBox";
-        div.style.cssText = "font-size:11.5px;color:#d6cfc2;padding:4px 2px;";
-        div.innerHTML = "<b style='color:#d8b45a'>РЕКОРДИ:</b> " + (list.length ? list.map(function (r, i) { return (i + 1) + ") " + r.m + " міс. (сейф " + r.s + " МЛН)"; }).join(" · ") : "поки немає");
-        card.insertBefore(div, closeBtn);
-      }, 25);
-    }
-    setTimeout(sync, 240);
+        setTimeout(sync, 240);
   });
   document.addEventListener("touchend", function () { setTimeout(sync, 260); });
   window.addEventListener("load", function () { setTimeout(sync, 220); });
