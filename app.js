@@ -76,7 +76,32 @@
     });
     document.getElementById("playBtn").onclick = start;
   }
+  function makeEcho(k, qText) {
+    var ql = (qText || "").toLowerCase();
+    if (ql.indexOf("дешев") !== -1 || ql.indexOf("реагент") !== -1 || ql.indexOf("плат") !== -1) {
+      return { k: "civ", item: { echo: true, q: "ВІДЛУННЯ: дешеві комплектуючі й реагенти дали збій посеред ночі.", yes: { t: "Аварійний ремонт (-8 млн)", e: { budget: -8, civ: 8, army: 5 } }, no: { t: "Тимчасова латка", e: { civ: -11, opp: -8, biz: -6 } } } };
+    }
+    if (ql.indexOf("дбр") !== -1 || ql.indexOf("набу") !== -1 || ql.indexOf("сап") !== -1) {
+      return { k: "opp", item: { echo: true, q: "ВІДЛУННЯ: слідчі ДБР, НАБУ та САП підняли старі протоколи й прийшли з обшуком.", yes: { t: "Відкрити кабінети", e: { opp: 10, civ: 7, mafia: -10, biz: -8 } }, no: { t: "Тягнути час", e: { opp: -12, police: -8, budget: -7 } } } };
+    }
+    if (ql.indexOf("сша") !== -1 || ql.indexOf("єс") !== -1 || ql.indexOf("транш") !== -1) {
+      return { k: "opp", item: { echo: true, q: "ВІДЛУННЯ: аудитори США та ЄС перевіряють виконання умов попереднього пакета.", yes: { t: "Показати повний облік", e: { budget: 12, opp: 9, mafia: -9 } }, no: { t: "Сховати кошторис", e: { budget: -8, opp: -11, army: -7 } } } };
+    }
+    if (k === "mafia") {
+      return { k: "police", item: { echo: true, q: "ВІДЛУННЯ: стара домовленість із людьми Сивого вилізла на блокпосту.", yes: { t: "Здати посередника", e: { police: 10, opp: 7, mafia: -12 } }, no: { t: "Відкупитись (-8 млн)", e: { budget: -8, mafia: 8, police: -9 } } } };
+    }
+    return null;
+  }
   function nextCard(forcedKey) {
+    if (!forcedKey && st.echoes && st.echoes.length) {
+      var idxE = st.echoes.findIndex(function (x) { return x.due <= st.m; });
+      if (idxE !== -1) {
+        var hit = st.echoes.splice(idxE, 1)[0];
+        st.last = hit.k;
+        st.cur = { k: hit.k, item: hit.item };
+        return;
+      }
+    }
     var keys = Object.keys(META).filter(function (k) { return k !== st.last; });
     var k = forcedKey && forcedKey !== st.last ? forcedKey : keys[Math.floor(Math.random() * keys.length)];
     var list = deck[k] || [];
@@ -91,7 +116,7 @@
   }
   function start() {
     var v = mode.v;
-    st = { m: 1, b: mode.b, s: 0, drain: mode.drain, hard: mode.id === "hard", shielded: null, fac: { police: v, biz: v, civ: v, opp: v, army: v, mafia: v }, rage: { police: 0, biz: 0, civ: 0, opp: 0, army: 0, mafia: 0 }, used: {}, last: null, cur: null, over: null, note: "Міський паблік: новий очільник зайняв кабінет." };
+    st = { m: 1, b: mode.b, s: 0, drain: mode.drain, hard: mode.id === "hard", shielded: null, fac: { police: v, biz: v, civ: v, opp: v, army: v, mafia: v }, rage: { police: 0, biz: 0, civ: 0, opp: 0, army: 0, mafia: 0 }, echoes: [], used: {}, last: null, cur: null, over: null, note: "Міський паблік: новий очільник зайняв кабінет." };
     nextCard(); saveRun();
     document.getElementById("cover").hidden = true;
     document.getElementById("stage").hidden = false;
@@ -109,7 +134,14 @@
     if (stamp) { stamp.className = "stamp " + side; stamp.textContent = side === "yes" ? "ТАК" : "НІ"; }
     if (navigator.vibrate) navigator.vibrate(28);
     setTimeout(function () {
-      var prevKey = st.cur.k, eff = st.cur.item[side].e, savedPlot = null;
+      var prevKey = st.cur.k, prevQ = st.cur.item.q, isEcho = Boolean(st.cur.item.echo), eff = st.cur.item[side].e, savedPlot = null;
+      if (!isEcho && side === "yes") {
+        var ec = makeEcho(prevKey, prevQ);
+        if (ec) {
+          st.echoes = st.echoes || [];
+          st.echoes.push({ due: st.m + 3, k: ec.k, item: ec.item });
+        }
+      }
       var mul = (st.m >= 24 ? 1.65 : (st.m >= 12 ? 1.35 : 1.15)) + (st.hard ? 0.15 : 0);
       if (!st.rage) st.rage = { police: 0, biz: 0, civ: 0, opp: 0, army: 0, mafia: 0 };
       st.rage[prevKey] = 0;
@@ -213,7 +245,7 @@
       return;
     }
     var k = st.cur.k, m = META[k], it = st.cur.item;
-    var plot = st.fac[k] <= 16 ? '<span class="alert-tag">ЗМОВА • 1 ХІД</span>' : "";
+    var plot = it.echo ? '<span class="alert-tag" style="background:#b45309">ВІДЛУННЯ РІШЕННЯ</span>' : (st.fac[k] <= 16 ? '<span class="alert-tag">ЗМОВА • 1 ХІД</span>' : "");
     var adv = prefs.advisor ? '<p class="hint">← ' + hintLine(it.no.e) + '<br>→ ' + hintLine(it.yes.e) + '</p>' : "";
     dock.className = "dock";
     card.style.setProperty("--c", m.c);
