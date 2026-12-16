@@ -49,7 +49,7 @@
   }
   function hintLine(eff) {
     return Object.keys(eff).map(function (k) {
-      var d = eff[k], ar = d > 0 ? "▲" : "▼";
+      var mul = st.m >= 24 ? 1.65 : (st.m >= 12 ? 1.35 : 1.15); if (st.hard) mul += 0.15; var d = eff[k] < 0 ? Math.round(eff[k] * mul) : eff[k], ar = d > 0 ? "▲" : "▼";
       if (k === "budget") return "Казна " + ar + Math.abs(d);
       var showNum = st.fac[k] >= 45 ? Math.abs(d) : "?";
       return META[k].n + " " + ar + showNum;
@@ -91,7 +91,7 @@
   }
   function start() {
     var v = mode.v;
-    st = { m: 1, b: mode.b, s: 0, drain: mode.drain, shielded: null, fac: { police: v, biz: v, civ: v, opp: v, army: v, mafia: v }, used: {}, last: null, cur: null, over: null, note: "Міський паблік: новий очільник зайняв кабінет." };
+    st = { m: 1, b: mode.b, s: 0, drain: mode.drain, hard: mode.id === "hard", shielded: null, fac: { police: v, biz: v, civ: v, opp: v, army: v, mafia: v }, rage: { police: 0, biz: 0, civ: 0, opp: 0, army: 0, mafia: 0 }, used: {}, last: null, cur: null, over: null, note: "Міський паблік: новий очільник зайняв кабінет." };
     nextCard(); saveRun();
     document.getElementById("cover").hidden = true;
     document.getElementById("stage").hidden = false;
@@ -110,15 +110,31 @@
     if (navigator.vibrate) navigator.vibrate(28);
     setTimeout(function () {
       var prevKey = st.cur.k, eff = st.cur.item[side].e, savedPlot = null;
+      var mul = (st.m >= 24 ? 1.65 : (st.m >= 12 ? 1.35 : 1.15)) + (st.hard ? 0.15 : 0);
+      if (!st.rage) st.rage = { police: 0, biz: 0, civ: 0, opp: 0, army: 0, mafia: 0 };
+      st.rage[prevKey] = 0;
       Object.keys(eff).forEach(function (k) {
-        if (k === "budget") st.b = Math.max(0, st.b + eff[k]);
+        var d = eff[k] < 0 ? Math.round(eff[k] * mul) : eff[k];
+        if (k === "budget") st.b = Math.max(0, st.b + d);
         else if (k in st.fac) {
-          var nv = st.fac[k] + eff[k];
+          var nv = st.fac[k] + d;
           if (st.fac[k] <= 16 && nv <= 0 && st.shielded !== k) { st.fac[k] = 1; st.shielded = k; savedPlot = META[k].n; }
           else { st.fac[k] = clamp(nv); if (st.shielded === k && nv > 16) st.shielded = null; }
         }
       });
-      if (st.drain && st.m % 3 === 0) st.b = Math.max(0, st.b - st.drain);
+      var angryCount = 0;
+      Object.keys(st.fac).forEach(function (fk) {
+        if (fk === prevKey) return;
+        st.rage[fk] = (st.rage[fk] || 0) + (st.fac[fk] < 35 ? 2 : 1);
+        if (st.rage[fk] >= 4) {
+          angryCount += 1;
+          var pen = st.rage[fk] >= 7 ? 4 : 2;
+          if (st.fac[fk] <= 16 && st.fac[fk] - pen <= 0 && st.shielded !== fk) { st.fac[fk] = 1; st.shielded = fk; savedPlot = META[fk].n; }
+          else st.fac[fk] = clamp(st.fac[fk] - pen);
+        }
+      });
+      if (angryCount) st.b = Math.max(0, st.b - angryCount * 2);
+      if (st.drain && st.m % 2 === 0) st.b = Math.max(0, st.b - st.drain);
       var pool = NEWS[prevKey];
       st.note = savedPlot ? "ЗМОВА: " + savedPlot + " дає 1 хід на порятунок!" : pool[Math.floor(Math.random() * pool.length)];
       var dead = Object.keys(st.fac).find(function (k) { return st.fac[k] <= 0; });
@@ -202,7 +218,7 @@
     var adv = prefs.advisor ? '<p class="hint">← ' + hintLine(it.no.e) + '<br>→ ' + hintLine(it.yes.e) + '</p>' : "";
     dock.className = "dock";
     card.style.setProperty("--c", m.c);
-    card.innerHTML = '<div class="art" style="background-image:url(' + m.img + ')"></div><div class="art-shade"></div><div class="stamp" id="stampEl"></div><div class="card-body">' + plot + '<div class="role">' + m.n + ' · ' + st.fac[k] + '</div><p class="line">' + it.q + '</p>' + adv + '<p class="news">' + st.note + '</p></div>';
+    card.innerHTML = '<div class="art" style="background-image:url(' + m.img + ')"></div><div class="art-shade"></div><div class="stamp" id="stampEl"></div><div class="card-body">' + plot + '<div class="role">' + m.n + ' · ' + st.fac[k] + ' · ЗЛІСТЬ ' + ((st.rage && st.rage[k]) || 0) + ' · ШТРАФ x' + ((st.m >= 24 ? 1.65 : (st.m >= 12 ? 1.35 : 1.15)) + (st.hard ? 0.15 : 0)).toFixed(2) + '</div><p class="line">' + it.q + '</p>' + adv + '<p class="news">' + st.note + '</p></div>';
     dock.innerHTML = '<button type="button" class="act no" id="nBtn">' + it.no.t + '</button><button type="button" class="act yes" id="yBtn">' + it.yes.t + '</button>';
     document.getElementById("nBtn").onclick = function () { commit("no"); };
     document.getElementById("yBtn").onclick = function () { commit("yes"); };
