@@ -1,0 +1,39 @@
+.avatar { position: relative; transition: box-shadow 0.25s, border-color 0.25s; }
+.avatar.mood-high {
+  border-color: #fde047 !important;
+  box-shadow: 0 0 14px rgba(253, 224, 71, 0.45);
+}
+.avatar.mood-low {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.65);
+}
+.brow-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.card.tense {
+  animation: cardShake 0.35s ease-in-out 2;
+}
+@keyframes cardShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+.ally-chip {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: #eab308;
+  color: #111827;
+}
+.flags-row {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #94a3b8;
+  text-align: center;
+}
