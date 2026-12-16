@@ -1,0 +1,44 @@
+.goal-line {
+  margin: -10px 0 16px;
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: #d6cfc2;
+}
+.term-track {
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin: -3px 0 7px;
+}
+.term-track > i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #b8922a, #f4df9b);
+  transition: width 0.25s ease;
+}
+.quest-pill {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(216, 180, 90, 0.16);
+  outline: 1px solid rgba(216, 180, 90, 0.48);
+  color: #f7df99;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.share-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #f7df99;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.win-role {
+  color: #f4df9b !important;
+}
