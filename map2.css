@@ -1,0 +1,65 @@
+.map-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  background: radial-gradient(circle at 50% 15%, rgba(216, 180, 90, 0.16), #0a0a10 72%);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+.map-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.map-head b {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: #f7df99;
+}
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.reg-tile {
+  padding: 7px 5px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+  font-size: 10.5px;
+  color: #f4efe6;
+}
+.reg-tile.sel {
+  border-color: #f4df9b;
+  background: rgba(216, 180, 90, 0.2);
+}
+.reg-tile.occ {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(153, 27, 27, 0.22);
+}
+.reg-tile small {
+  display: block;
+  font-size: 9.5px;
+  color: #d8b45a;
+  font-weight: 800;
+  margin-top: 2px;
+}
+.reg-box {
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: #151420;
+  border: 1px solid rgba(216, 180, 90, 0.45);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.reg-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
