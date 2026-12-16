@@ -1,7 +1,7 @@
 (function () {
   var KEY = "ua_geo_rates_v3";
   var GOAL = 10;
-  var GEO_URL = "https://githubusercontent.com";
+  var GEO_URL = "./assets/ua.geojson?v=37";
   var geoCache = null;
   var selName = "Хмельницька область";
   var lastTurn = 0;
@@ -41,9 +41,27 @@
       }).join("");
     }).join("");
   }
+  var UA_NAMES = {
+    "Cherkasy": "Черкаська область", "Chernihiv": "Чернігівська область",
+    "Chernivtsi": "Чернівецька область", "Crimea": "АР Крим",
+    "Dnipropetrovsk": "Дніпропетровська область", "Donetsk": "Донецька область",
+    "Ivano-Frankivsk": "Івано-Франківська область", "Kharkiv": "Харківська область",
+    "Kherson": "Херсонська область", "Khmelnytskyi": "Хмельницька область",
+    "Kiev": "Київська область", "Kyiv": "Київ",
+    "Kirovohrad": "Кіровоградська область", "Luhansk": "Луганська область",
+    "Lviv": "Львівська область", "Mykolaiv": "Миколаївська область",
+    "Odessa": "Одеська область", "Odesa": "Одеська область",
+    "Poltava": "Полтавська область", "Rivne": "Рівненська область",
+    "Sevastopol": "Севастополь", "Sumy": "Сумська область",
+    "Ternopil": "Тернопільська область", "Vinnytsia": "Вінницька область",
+    "Volyn": "Волинська область", "Zakarpattia": "Закарпатська область",
+    "Zaporizhzhia": "Запорізька область", "Zhytomyr": "Житомирська область"
+  };
   function getName(feat) {
     var pr = feat.properties || {};
-    return pr.name_uk || pr.NAME_1 || pr.name || "Область";
+    var raw = pr.name_uk || pr.shapeName || pr.NAME_1 || pr.name || "Область";
+    var hit = Object.keys(UA_NAMES).find(function (k) { return raw.indexOf(k) !== -1; });
+    return hit ? UA_NAMES[hit] : raw;
   }
   function updateByTurn() {
     var st = null;
