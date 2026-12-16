@@ -1,0 +1,60 @@
+{
+  "events": [
+    {
+      "id": "substation_shift", "faction": "mil",
+      "text": { "uk": "Командир сектору просить перекинути мобільну групу й генератори до головної підстанції перед ніччю.", "en": "The sector commander asks to move a mobile team and generators to the main substation before night." },
+      "yes": { "label": { "uk": "1. Перекинути до підстанції", "en": "1. Reinforce substation" }, "eff": { "ad": 12, "energy": 10, "fuel": -12, "pol": -8 }, "log": { "uk": "Енергетики: «Підстанція прикрита, тримаємо частоту».", "en": "Engineers: 'Substation covered, holding frequency.'" }, "delay": { "inDays": 2, "id": "depot_low" } },
+      "no": { "label": { "uk": "2. Залишити резерв у районах", "en": "2. Keep reserve in districts" }, "eff": { "ad": -10, "energy": -10, "civ": 10, "pol": 6 }, "log": { "uk": "Чат міста: «Добре, що генератори лишили біля лікарень».", "en": "City chat: 'Glad generators stayed near hospitals.'" } }
+    },
+    {
+      "id": "schedule_cut", "faction": "eng",
+      "text": { "uk": "Після вечірнього піку бракує потужності. Додати 4 години відключень чи спалити резерв дизеля?", "en": "Evening load exceeds capacity. Add 4 extra blackout hours or burn backup diesel?" },
+      "yes": { "label": { "uk": "1. Додаткові відключення", "en": "1. Extra blackout hours" }, "eff": { "energy": 14, "fuel": 8, "civ": -14, "eng": 6 }, "log": { "uk": "Мешканці: «Знову сьомий поверх пішки, але мережа ціла».", "en": "Residents: 'Stairs again, but the grid survived.'" } },
+      "no": { "label": { "uk": "2. Спалити резерв дизеля", "en": "2. Burn diesel reserve" }, "eff": { "fuel": -18, "energy": 4, "civ": 10, "eng": -6 }, "log": { "uk": "Водії: «На комунальній базі пальне впало нижче норми».", "en": "Drivers: 'Depot diesel dropped below target.'" } }
+    },
+    {
+      "id": "vol_drones", "faction": "vol",
+      "text": { "uk": "Волонтери пропонують терміново докупити акумулятори й прожектори за кошти резерву.", "en": "Volunteers ask to buy batteries and searchlights using city reserve funds." },
+      "yes": { "label": { "uk": "1. Виділити резерв", "en": "1. Release reserve" }, "eff": { "fuel": -10, "ad": 10, "vol": 14, "mil": 8 }, "log": { "uk": "Волонтери: «Перша партія вже їде на позиції».", "en": "Volunteers: 'First batch is heading out tonight.'" } },
+      "no": { "label": { "uk": "2. Притримати на ремонт труб", "en": "2. Save for pipe repairs" }, "eff": { "energy": 8, "vol": -12, "mil": -6, "eng": 8 }, "log": { "uk": "Комунальники: «Зате маємо запас муфт на випадок прориву».", "en": "Crew: 'At least we have spare parts for pipe bursts.'" } }
+    },
+    {
+      "id": "warm_points", "faction": "civ",
+      "text": { "uk": "У спальному районі просять відкрити ще три пункти обігріву зі Starlink і зарядками.", "en": "A residential district asks for three more warming hubs with Starlink and chargers." },
+      "yes": { "label": { "uk": "1. Розгорнути пункти", "en": "1. Open warming hubs" }, "eff": { "civ": 14, "vol": 6, "fuel": -12, "energy": -6 }, "log": { "uk": "Чат району: «Є зв’язок і гарячий чай, дякуємо».", "en": "District chat: 'Signal is back and tea is hot.'" } },
+      "no": { "label": { "uk": "2. Обмежитися школами", "en": "2. Use schools only" }, "eff": { "fuel": 8, "energy": 6, "civ": -12, "pol": -4 }, "log": { "uk": "Черга біля найближчої школи розтягнулася на квартал.", "en": "The line outside the nearest school grew long." } }
+    },
+    {
+      "id": "tram_line", "faction": "eng",
+      "text": { "uk": "Тролейбуси зранку забирають третину ліміту світла. Замінити частину маршрутів автобусами?", "en": "Morning trolleybuses pull a third of the power limit. Swap some lines to buses?" },
+      "yes": { "label": { "uk": "1. Пустити автобуси", "en": "1. Switch to buses" }, "eff": { "energy": 12, "fuel": -14, "eng": 8, "civ": 4 }, "log": { "uk": "Диспетчер: «Зняли пікове навантаження з тягової підстанції».", "en": "Dispatch: 'Peak load cleared off the traction node.'" } },
+      "no": { "label": { "uk": "2. Лишити електротранспорт", "en": "2. Keep trolleybuses" }, "eff": { "energy": -12, "fuel": 8, "civ": 8, "eng": -8 }, "log": { "uk": "Автоматика двічі спрацювала на центральній лінії.", "en": "Breakers tripped twice on the central line." } }
+    },
+    {
+      "id": "night_wave", "nightOnly": true, "faction": "pol",
+      "text": { "uk": "Нічна тривога: дві цілі йдуть на промисловий вузол. Спрямувати основний ресурс ППО туди чи прикрити ТЕЦ?", "en": "Night alert: two targets approach the industrial hub. Focus air defense there or shield the power plant?" },
+      "yes": { "label": { "uk": "1. Прикрити промисловий вузол", "en": "1. Shield industrial hub" }, "eff": { "fuel": 8, "energy": -14, "mil": 6, "pol": 6 }, "log": { "uk": "ДСНС: «Склади вціліли, але частина міста на резерві».", "en": "Rescue: 'Depots intact, part of the city on backup.'" } },
+      "no": { "label": { "uk": "2. Тримати щит над ТЕЦ", "en": "2. Hold shield over plant" }, "eff": { "energy": 8, "fuel": -12, "eng": 10, "civ": 6 }, "log": { "uk": "ТЕЦ працює штатно, тепло подається в будинки.", "en": "Power plant holds steady, heating stays online." } }
+    },
+    {
+      "id": "night_radar", "nightOnly": true, "faction": "mil",
+      "text": { "uk": "Ніч: розрахунки просять додатковий боєкомплект на західний сектор, але підвіз спалить нічний резерв пального.", "en": "Night: crews request extra ammo for the western sector, burning overnight fuel reserves." },
+      "yes": { "label": { "uk": "1. Підвезти негайно", "en": "1. Deliver immediately" }, "eff": { "ad": 14, "mil": 10, "fuel": -14 }, "log": { "uk": "ППО: «Сектор закритий, усі цілі перехоплено».", "en": "Air Def: 'Sector closed, all targets intercepted.'" } },
+      "no": { "label": { "uk": "2. Тримати базовий ліміт", "en": "2. Hold base limit" }, "eff": { "ad": -10, "fuel": 8, "mil": -8, "pol": -4 }, "log": { "uk": "Екіпажі відпрацювали на залишках без запасу.", "en": "Crews held the line with zero margin." } }
+    },
+    {
+      "id": "night_fire", "nightOnly": true, "faction": "pol",
+      "text": { "uk": "Ніч: коротке замикання на трансформаторі біля депо. Кинути туди всі екіпажі ДСНС чи лишити чергових у центрі?", "en": "Night: transformer short near the depot. Send all rescue crews or keep a standby team downtown?" },
+      "yes": { "label": { "uk": "1. Усі екіпажі на депо", "en": "1. All crews to depot" }, "eff": { "energy": 10, "pol": 10, "fuel": -8, "civ": -6 }, "log": { "uk": "Займання загасили за 18 хвилин, кабель уцілів.", "en": "Fire contained in 18 minutes, main cable saved." } },
+      "no": { "label": { "uk": "2. Лишити чергових у центрі", "en": "2. Keep downtown standby" }, "eff": { "energy": -10, "civ": 8, "eng": -6 }, "log": { "uk": "Депо перейшло на аварійну схему до ранку.", "en": "Depot switched to emergency bypass until dawn." } }
+    }
+  ],
+  "delayed": {
+    "depot_low": {
+      "id": "depot_low", "faction": "pol",
+      "text": { "uk": "Наслідок рішення 2 дні тому: на східній базі бракує машин для виїзду на аварію.", "en": "Follow-up from 2 days ago: the eastern depot is short on trucks for an outage call." },
+      "yes": { "label": { "uk": "1. Зняти бригаду з центру", "en": "1. Pull crew from downtown" }, "eff": { "pol": 8, "civ": -10, "fuel": -6 }, "log": { "uk": "Аварію ліквідували, але центр чекав довше.", "en": "Outage fixed, downtown waited longer." } },
+      "no": { "label": { "uk": "2. Залучити волонтерські авто", "en": "2. Call volunteer vans" }, "eff": { "vol": -8, "fuel": -8, "pol": 4 }, "log": { "uk": "Волонтери виручили вночі.", "en": "Volunteers covered the night shift." } }
+    }
+  }
+}

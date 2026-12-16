@@ -6,35 +6,48 @@
   <title>Місто на Межі</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 14px; font-family: system-ui, -apple-system, sans-serif; background: #0b1120; color: #f8fafc; transition: background 0.35s ease; }
-    body.night { background: #1c0f13; }
+    body { margin: 0; padding: 12px; font-family: system-ui, -apple-system, sans-serif; background: #091022; color: #f8fafc; transition: background 0.4s ease; }
+    body.night { background: #160a10; }
     .wrap { max-width: 480px; margin: 0 auto; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
     .pill { background: #1e293b; border: 1px solid #334155; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; }
-    .lang-btn { width: auto; padding: 6px 10px; margin: 0; font-size: 12px; background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
-    .factions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 12px; }
-    .meter { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 6px; text-align: center; font-size: 11px; }
+    .tools { display: flex; gap: 6px; }
+    .mini-btn { padding: 6px 10px; font-size: 12px; background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; font-weight: 600; }
+    .scene { border-radius: 14px; overflow: hidden; border: 1px solid #334155; margin-bottom: 8px; background: #0f172a; }
+    body.night .scene { border-color: #7f1d1d; }
+    .scene svg { display: block; width: 100%; height: 128px; }
+    .beam { transform-origin: bottom center; animation: sweep 4.5s ease-in-out infinite alternate; }
+    @keyframes sweep { from { transform: rotate(-18deg); } to { transform: rotate(22deg); } }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
+    .factions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 10px; }
+    .meter { background: #162033; border: 1px solid #334155; border-radius: 10px; padding: 6px 4px; text-align: center; font-size: 11px; }
     .meter b { display: block; font-size: 14px; margin: 2px 0; }
     .bar { height: 5px; background: #0f172a; border-radius: 99px; overflow: hidden; }
     .bar > i { display: block; height: 100%; background: #38bdf8; transition: width 0.25s; }
     .bar.low > i { background: #ef4444; }
-    .card { background: #131c31; border: 1px solid #334155; border-radius: 14px; padding: 16px; min-height: 170px; display: flex; flex-direction: column; justify-content: space-between; }
-    body.night .card { background: #261319; border-color: #7f1d1d; }
-    .who { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #93c5fd; margin-bottom: 8px; font-weight: 700; }
-    .text { font-size: 16px; line-height: 1.45; margin-bottom: 16px; }
+    .card { background: #131c31; border: 1px solid #334155; border-radius: 14px; padding: 15px; min-height: 175px; display: flex; flex-direction: column; justify-content: space-between; animation: pop 0.22s ease; }
+    @keyframes pop { from { opacity: 0.4; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    body.night .card { background: #241117; border-color: #7f1d1d; }
+    .who-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .badge-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff; flex-shrink: 0; }
+    .who { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #93c5fd; font-weight: 700; }
+    .text { font-size: 15.5px; line-height: 1.45; margin-bottom: 14px; }
     .btns { display: grid; gap: 8px; }
-    button.choice { width: 100%; padding: 13px 12px; border-radius: 10px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; font-size: 15px; font-weight: 600; text-align: left; }
+    button.choice { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; font-size: 14.5px; font-weight: 600; text-align: left; }
     button.choice:active { transform: scale(0.99); }
-    .feed { margin-top: 10px; background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #cbd5e1; min-height: 44px; }
+    .feed { margin-top: 8px; background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #cbd5e1; min-height: 42px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
       <div class="pill" id="dayLabel">День 1 • День</div>
-      <button class="lang-btn" id="langToggle">EN</button>
+      <div class="tools">
+        <button class="mini-btn" id="sndToggle">SFX</button>
+        <button class="mini-btn" id="langToggle">EN</button>
+      </div>
     </div>
+    <div class="scene" id="sceneBox"></div>
     <div class="grid" id="resources"></div>
     <div class="factions" id="factions"></div>
     <div class="card" id="cardBox"></div>
@@ -45,30 +58,86 @@
       uk: { day: "День", phaseDay: "День", phaseNight: "Нічна тривога", toggle: "EN", res: { energy: "Мережа", fuel: "Пальне", ad: "ППО" }, fac: { mil: "ППО", eng: "Світло", civ: "Громада", vol: "Волонт.", pol: "ДСНС" }, startFeed: "Місто тримається. Кожне рішення має ціну.", overTitle: "Критичний збій", survived: "Витримано днів", restart: "Почати заново" },
       en: { day: "Day", phaseDay: "Day", phaseNight: "Night Alert", toggle: "UA", res: { energy: "Grid", fuel: "Fuel", ad: "Air Def" }, fac: { mil: "Def", eng: "Grid", civ: "Public", vol: "Vol.", pol: "Rescue" }, startFeed: "The city holds. Every choice carries a cost.", overTitle: "Critical Failure", survived: "Days survived", restart: "Play again" }
     };
-    const EVENTS = [
-      { id: "substation_shift", faction: "mil", text: { uk: "Командир сектору просить перекинути мобільну групу й генератори до головної підстанції перед ніччю.", en: "The sector commander asks to move a mobile team and generators to the main substation before night." }, yes: { label: { uk: "1. Перекинути до підстанції", en: "1. Reinforce substation" }, eff: { ad: 12, energy: 10, fuel: -12, pol: -8 }, log: { uk: "Енергетики: «Підстанція прикрита, тримаємо частоту».", en: "Engineers: 'Substation covered, holding frequency.'" }, delay: { inDays: 2, id: "depot_low" } }, no: { label: { uk: "2. Залишити резерв у районах", en: "2. Keep reserve in districts" }, eff: { ad: -10, energy: -10, civ: 10, pol: 6 }, log: { uk: "Чат міста: «Добре, що генератори лишили біля лікарень».", en: "City chat: 'Glad generators stayed near hospitals.'" } } },
-      { id: "schedule_cut", faction: "eng", text: { uk: "Після вечірнього піку не вистачає потужності. Запровадити додаткові 4 години відключень чи спалити резерв дизеля?", en: "Evening load exceeds capacity. Add 4 extra blackout hours or burn backup diesel?" }, yes: { label: { uk: "1. Додаткові відключення", en: "1. Extra blackout hours" }, eff: { energy: 14, fuel: 8, civ: -14, eng: 6 }, log: { uk: "Мешканці: «Знову сьомий поверх пішки, але мережа ціла».", en: "Residents: 'Stairs again, but the grid survived.'" } }, no: { label: { uk: "2. Спалити резерв дизеля", en: "2. Burn diesel reserve" }, eff: { fuel: -18, energy: 4, civ: 10, eng: -6 }, log: { uk: "Водії: «На комунальній базі пальне впало нижче норми».", en: "Drivers: 'Depot diesel dropped below target.'" } } },
-      { id: "vol_drones", faction: "vol", text: { uk: "Волонтери пропонують терміново закупити акумулятори й прожектори за кошти міського резерву.", en: "Volunteers ask to buy batteries and searchlights urgently using city reserve funds." }, yes: { label: { uk: "1. Виділити резерв", en: "1. Release reserve" }, eff: { fuel: -10, ad: 10, vol: 14, mil: 8 }, log: { uk: "Волонтери: «Перша партія вже їде на позиції».", en: "Volunteers: 'First batch is heading out tonight.'" } }, no: { label: { uk: "2. Притримати на ремонт труб", en: "2. Save for pipe repairs" }, eff: { energy: 8, vol: -12, mil: -6, eng: 8 }, log: { uk: "Комунальники: «Зате маємо запас муфт на випадок прориву».", en: "Crew: 'At least we have spare parts for pipe bursts.'" } } },
-      { id: "night_wave", nightOnly: true, faction: "pol", text: { uk: "Нічна тривога: дві цілі йдуть на промисловий вузол. Спрямувати основний ресурс ППО туди чи прикрити ТЕЦ?", en: "Night alert: two targets approach the industrial hub. Focus air defense there or shield the power plant?" }, yes: { label: { uk: "1. Прикрити промисловий вузол", en: "1. Shield industrial hub" }, eff: { fuel: 8, energy: -14, mil: 6, pol: 6 }, log: { uk: "ДСНС: «Склади вціліли, але частина міста на резерві».", en: "Rescue: 'Depots intact, part of the city on backup.'" } }, no: { label: { uk: "2. Тримати щит над ТЕЦ", en: "2. Hold shield over plant" }, eff: { energy: 8, fuel: -12, eng: 10, civ: 6 }, log: { uk: "ТЕЦ працює штатно, тепло подається в будинки.", en: "Power plant holds steady, heating stays online." } } }
-    ];
-    const DELAYED = {
-      depot_low: { id: "depot_low", faction: "pol", text: { uk: "Наслідок рішення 2 дні тому: на східній базі бракує машин для виїзду на аварію.", en: "Follow-up from 2 days ago: the eastern depot is short on trucks for an outage call." }, yes: { label: { uk: "1. Зняти бригаду з центру", en: "1. Pull crew from downtown" }, eff: { pol: 8, civ: -10, fuel: -6 }, log: { uk: "Аварію ліквідували, але центр чекав довше.", en: "Outage fixed, downtown waited longer." } }, no: { label: { uk: "2. Залучити волонтерські авто", en: "2. Call volunteer vans" }, eff: { vol: -8, fuel: -8, pol: 4 }, log: { uk: "Волонтери виручили вночі.", en: "Volunteers covered the night shift." } } }
+    const FAC_META = {
+      mil: { color: "#1d4ed8", tag: "ППО" },
+      eng: { color: "#d97706", tag: "кВт" },
+      civ: { color: "#0f766e", tag: "ДІМ" },
+      vol: { color: "#6d28d9", tag: "ВОЛ" },
+      pol: { color: "#b91c1c", tag: "101" }
     };
+    let deck = { events: [], delayed: {} };
     let lang = navigator.language.toLowerCase().startsWith("uk") ? "uk" : "en";
+    let sfx = true;
     let state;
+
+    function clickTone(freq) {
+      if (!sfx) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.09);
+      } catch {}
+    }
+
+    function drawCity() {
+      const litRatio = state.res.energy / 100;
+      const skyTop = state.night ? "#1a0912" : "#0b2244";
+      const skyBot = state.night ? "#3b0f1e" : "#1e3a5f";
+      const buildings = [, [62, 40, 48, 88], [116, 66, 38, 62],
+, [228, 52, 46, 76], [284, 44, 48, 84], [340, 62, 46, 66]
+      ];
+      let wins = "";
+      buildings.forEach(([x, y, w, h], idx) => {
+        for (let wy = y + 8; wy < 118; wy += 12) {
+          for (let wx = x + 6; wx < x + w - 8; wx += 11) {
+            const hash = ((wx * 7 + wy * 13 + idx * 17 + state.day * 5) % 100) / 100;
+            const on = hash < litRatio;
+            wins += `<rect x="${wx}" y="${wy}" width="6" height="6" rx="1" fill="${on ? "#fde047" : "#0f172a"}" opacity="${on ? 0.92 : 0.75}" />`;
+          }
+        }
+      });
+      const beams = state.night ? `
+        <polygon class="beam" points="95,128 38,0 128,0" fill="rgba(254,240,138,0.14)" />
+        <polygon class="beam" style="animation-delay:-2s" points="295,128 245,0 345,0" fill="rgba(254,240,138,0.12)" />
+      ` : "";
+      document.getElementById("sceneBox").innerHTML = `
+        <svg viewBox="0 0 400 128" preserveAspectRatio="xMidYMid slice">
+          <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${skyTop}"/><stop offset="100%" stop-color="${skyBot}"/></linearGradient></defs>
+          <rect width="400" height="128" fill="url(#sky)"/>
+          ${beams}
+          <circle cx="348" cy="26" r="${state.night ? 10 : 14}" fill="${state.night ? "#fca5a5" : "#fef08a"}" opacity="0.85"/>
+          ${buildings.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#0b1220" stroke="#1e293b"/>`).join("")}
+          ${wins}
+          <rect x="0" y="122" width="400" height="6" fill="#050811"/>
+        </svg>`;
+    }
+
     function resetGame() {
-      state = { day: 1, night: false, res: { energy: 65, fuel: 65, ad: 65 }, fac: { mil: 60, eng: 60, civ: 60, vol: 60, pol: 60 }, queue: [], feed: UI[lang].startFeed, over: null, current: null };
+      state = { day: 1, night: false, res: { energy: 65, fuel: 65, ad: 65 }, fac: { mil: 60, eng: 60, civ: 60, vol: 60, pol: 60 }, queue: [], feed: UI[lang].startFeed, over: null, current: null, lastId: "" };
       pickNext();
       render();
     }
     function clamp(v) { return Math.max(0, Math.min(100, v)); }
     function pickNext() {
       const dueIdx = state.queue.findIndex((q) => q.day <= state.day);
-      if (dueIdx !== -1 && !state.night) { state.current = DELAYED[state.queue.splice(dueIdx, 1)[0].id]; return; }
-      const pool = EVENTS.filter((e) => Boolean(e.nightOnly) === state.night);
-      state.current = pool[Math.floor(Math.random() * pool.length)];
+      if (dueIdx !== -1 && !state.night) {
+        state.current = deck.delayed[state.queue.splice(dueIdx, 1)[0].id];
+        return;
+      }
+      const pool = deck.events.filter((e) => Boolean(e.nightOnly) === state.night);
+      const fresh = pool.filter((e) => e.id !== state.lastId);
+      const list = fresh.length ? fresh : pool;
+      state.current = list[Math.floor(Math.random() * list.length)];
+      state.lastId = state.current.id;
     }
     function choose(side) {
+      clickTone(side === "yes" ? 420 : 300);
       const opt = state.current[side];
       for (const [k, delta] of Object.entries(opt.eff)) {
         if (k in state.res) state.res[k] = clamp(state.res[k] + delta);
@@ -78,8 +147,14 @@
       state.feed = opt.log[lang];
       const zeroRes = Object.entries(state.res).find(([, v]) => v <= 0);
       const zeroFac = Object.entries(state.fac).find(([, v]) => v <= 0);
-      if (zeroRes || zeroFac) { const key = (zeroRes || zeroFac)[0]; state.over = UI[lang].res[key] || UI[lang].fac[key]; render(); return; }
-      if (state.night) { state.night = false; state.day += 1; } else { state.night = true; }
+      if (zeroRes || zeroFac) {
+        const key = (zeroRes || zeroFac)[0];
+        state.over = UI[lang].res[key] || UI[lang].fac[key];
+        render();
+        return;
+      }
+      if (state.night) { state.night = false; state.day += 1; }
+      else { state.night = true; if (navigator.vibrate) navigator.vibrate(70); }
       pickNext();
       render();
     }
@@ -91,7 +166,9 @@
       document.documentElement.lang = lang;
       document.body.classList.toggle("night", state.night);
       document.getElementById("langToggle").textContent = t.toggle;
+      document.getElementById("sndToggle").textContent = sfx ? "SFX" : "MUTE";
       document.getElementById("dayLabel").textContent = `${t.day} ${state.day} • ${state.night ? t.phaseNight : t.phaseDay}`;
+      drawCity();
       renderMeters("resources", state.res, t.res);
       renderMeters("factions", state.fac, t.fac);
       document.getElementById("feedBox").textContent = state.feed;
@@ -102,12 +179,14 @@
         return;
       }
       const ev = state.current;
-      card.innerHTML = `<div><div class="who">${t.fac[ev.faction]}</div><div class="text">${ev.text[lang]}</div></div><div class="btns"><button class="choice" id="yesBtn">${ev.yes.label[lang]}</button><button class="choice" id="noBtn">${ev.no.label[lang]}</button></div>`;
+      const meta = FAC_META[ev.faction] || { color: "#334155", tag: "!" };
+      card.innerHTML = `<div><div class="who-row"><div class="badge-ico" style="background:${meta.color}">${meta.tag}</div><div class="who">${t.fac[ev.faction]}</div></div><div class="text">${ev.text[lang]}</div></div><div class="btns"><button class="choice" id="yesBtn">${ev.yes.label[lang]}</button><button class="choice" id="noBtn">${ev.no.label[lang]}</button></div>`;
       document.getElementById("yesBtn").onclick = () => choose("yes");
       document.getElementById("noBtn").onclick = () => choose("no");
     }
     document.getElementById("langToggle").onclick = () => { lang = lang === "uk" ? "en" : "uk"; render(); };
-    resetGame();
+    document.getElementById("sndToggle").onclick = () => { sfx = !sfx; render(); };
+    fetch("./events.json").then((r) => r.json()).then((data) => { deck = data; resetGame(); });
   </script>
 </body>
 </html>
