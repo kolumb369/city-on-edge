@@ -1,0 +1,87 @@
+.meters {
+  gap: 5px !important;
+}
+.meter {
+  background: transparent !important;
+  padding: 2px 0 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.meter .track {
+  display: none !important;
+}
+.ring {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: conic-gradient(var(--rc, #d8b45a) calc(var(--pct, 50) * 1%), rgba(255, 255, 255, 0.1) 0);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease;
+}
+.ring.low {
+  animation: ringPulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes ringPulse {
+  from { box-shadow: 0 0 4px rgba(239, 68, 68, 0.4); }
+  to { box-shadow: 0 0 14px rgba(239, 68, 68, 0.9); }
+}
+.ring > b {
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  background: #12111a;
+  display: grid;
+  place-items: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #f7f2e8;
+  font-variant-numeric: tabular-nums;
+}
+.meter small {
+  margin: 0 !important;
+  font-size: 9px !important;
+  letter-spacing: 0.03em;
+}
+.dossier-shell {
+  background: linear-gradient(160deg, rgba(16, 15, 24, 0.88), rgba(10, 10, 16, 0.94));
+  border: 1px solid rgba(216, 180, 90, 0.34);
+  border-left: 3px solid var(--c, #d8b45a);
+  border-radius: 14px;
+  padding: 11px 12px 10px;
+  margin-bottom: 10px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.case-no {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #d8b45a;
+  margin-bottom: 6px;
+}
+.dossier-shell .line {
+  margin: 0 !important;
+  font-size: 16px !important;
+  line-height: 1.44 !important;
+  font-weight: 600;
+  color: #faf5ea !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+.env-btn {
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(216, 180, 90, 0.22), rgba(216, 180, 90, 0.08));
+  border: 1px dashed rgba(216, 180, 90, 0.65);
+  color: #f7df99;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
