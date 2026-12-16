@@ -1,27 +1,26 @@
 (function () {
   var SCALE = 10;
 
-  function fmtAmount(units, signed) {
+  function fmt(units, signed) {
     var mln = Math.round(units * SCALE);
     var abs = Math.abs(mln);
     var sign = signed ? (mln > 0 ? "+" : (mln < 0 ? "-" : "")) : (mln < 0 ? "-" : "");
-    if (abs >= 1000) {
-      return sign + (abs / 1000).toFixed(2).replace(".", ",") + " млрд";
-    }
+    if (abs >= 1000) return sign + (abs / 1000).toFixed(2).replace(".", ",") + " млрд";
     return sign + abs + " млн";
   }
 
-  function cleanLabel(txt) {
-    return (txt || "").replace(/\s*\([^)]*(?:млн|млрд|грн|0)[^)]*\)\s*$/i, "").trim();
+  function stripSuffix(txt) {
+    return (txt || "").replace(/\s*\([^)]*\)\s*$/g, "").trim();
   }
 
-  function syncMoney() {
+  function syncHud() {
     var st = null;
     try { st = JSON.parse(localStorage.getItem("dictator_save_v2") || "null"); } catch (e) {}
-    var spans = document.querySelectorAll("#hudNums span");
+    var spans = document.querySelectorAll("#hudNums > span");
     if (st && spans.length >= 3) {
-      spans[1].textContent = "КАЗНА " + fmtAmount(st.b, false);
-      spans[2].textContent = "СЕЙФ " + fmtAmount(st.s, false);
+      spans[0].textContent = "ДЕНЬ " + st.m;
+      spans[1].textContent = "КАЗНА " + fmt(st.b, false);
+      spans[2].textContent = "СЕЙФ " + fmt(st.s, false);
     }
     if (!st || st.over || !st.cur || !st.cur.item) return;
 
@@ -29,15 +28,15 @@
     var yBtn = document.getElementById("yBtn");
     if (nBtn && st.cur.item.no && st.cur.item.no.e) {
       var nb = st.cur.item.no.e.budget || 0;
-      nBtn.textContent = cleanLabel(nBtn.textContent) + " (" + (nb ? fmtAmount(nb, true) : "0") + ")";
+      nBtn.textContent = stripSuffix(nBtn.textContent) + " (" + (nb ? fmt(nb, true) : "0") + ")";
     }
     if (yBtn && st.cur.item.yes && st.cur.item.yes.e) {
       var yb = st.cur.item.yes.e.budget || 0;
-      yBtn.textContent = cleanLabel(yBtn.textContent) + " (" + (yb ? fmtAmount(yb, true) : "0") + ")";
+      yBtn.textContent = stripSuffix(yBtn.textContent) + " (" + (yb ? fmt(yb, true) : "0") + ")";
     }
   }
 
-  document.addEventListener("click", function () { setTimeout(syncMoney, 235); });
-  document.addEventListener("touchend", function () { setTimeout(syncMoney, 255); });
-  window.addEventListener("load", function () { setTimeout(syncMoney, 180); });
+  document.addEventListener("click", function () { setTimeout(syncHud, 220); });
+  document.addEventListener("touchend", function () { setTimeout(syncHud, 240); });
+  window.addEventListener("load", function () { setTimeout(syncHud, 120); });
 })();

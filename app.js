@@ -64,7 +64,7 @@
     var cont = document.getElementById("contBtn");
     cont.hidden = !(saved && !saved.over && saved.cur);
     if (!cont.hidden) {
-      cont.textContent = "ПРОДОВЖИТИ (МІС. " + saved.m + ")";
+      cont.textContent = "ПРОДОВЖИТИ (ДЕНЬ " + saved.m + ")";
       cont.onclick = function () { st = saved; document.getElementById("cover").hidden = true; document.getElementById("stage").hidden = false; render(); };
     }
     var row = document.getElementById("modeRow");
@@ -302,7 +302,7 @@
   }
   function render() {
     document.getElementById("hudNums").innerHTML =
-      '<span>МІС. ' + st.m + '/24</span><span>КАЗНА ' + st.b + ' МЛН</span><span>СЕЙФ ' + st.s + ' МЛН</span>' +
+      '<span>ДЕНЬ ' + st.m + '/24</span><span>КАЗНА ' + st.b + ' МЛН</span><span>СЕЙФ ' + st.s + ' МЛН</span>' +
       '<button type="button" class="gear-btn" id="menuBtn">МЕНЮ</button>';
     document.getElementById("menuBtn").onclick = openSheet;
     document.getElementById("meters").innerHTML = Object.keys(META).map(function (k) {

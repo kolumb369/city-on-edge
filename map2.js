@@ -63,7 +63,7 @@
         'Вертикаль: ' + cur.ova + ' · ' + cur.mayor + '<br>' +
         'Рейтинг довіри в регіоні: <b>' + cur.rate + '%</b>' +
         '<div class="reg-acts">' +
-          '<button type="button" class="s-btn" id="regFund">Субвенція (-80 млн грн, +9%)</button>' +
+          '<button type="button" class="s-btn" id="regFund">Субвенція (-80 млн, +9%)</button>' +
           '<button type="button" class="s-btn" id="regSwap">Змінити голову ОВА (+6%)</button>' +
         '</div>' +
       '</div>';
