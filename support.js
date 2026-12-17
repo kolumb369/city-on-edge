@@ -14,7 +14,7 @@
     b.id = "coverSupportBtn";
     b.className = "ghost-cta";
     b.style.color = "#f7df99";
-    b.textContent = "ПІДТРИМАТИ РОЗВИТОК";
+    b.textContent = "ПІДТРИМАТИ РОЗВИТОК ДОНАТОМ";
     b.onclick = openSupport;
     inner.appendChild(b);
   }
@@ -30,7 +30,7 @@
       b.id = "menuSupportBtn";
       b.className = "s-btn";
       b.style.color = "#f7df99";
-      b.textContent = "Підтримати розвиток гри";
+      b.textContent = "Підтримати розвиток донатом";
       b.onclick = openSupport;
       box.insertBefore(b, closeBtn);
     }, 25);
