@@ -112,8 +112,8 @@
     el.innerHTML =
       '<div class="ms-card">' +
       '<div class="ms-wreath">' + wreathSvg() + '<div class="ms-num">' + m + '</div></div>' +
-      '<div class="ms-title">МІСЯЦІВ СТІЙКОСТІ</div>' +
-      '<div class="ms-bonus">Бонус: +' + bonusB + ' МЛН у казну' + (lowName ? ' · +' + bonusF + ' ' + lowName : '') + '</div>' +
+      '<div class="ms-title">ДНІВ СТІЙКОСТІ</div>' +
+      '<div class="ms-bonus">Бонус: +' + (bonusB * 10) + ' млн у казну' + (lowName ? ' · +' + bonusF + ' ' + lowName : '') + '</div>' +
       '<button type="button" class="ms-btn" id="msContBtn">ПРОДОВЖИТИ</button>' +
       '</div>';
     document.body.appendChild(el);
