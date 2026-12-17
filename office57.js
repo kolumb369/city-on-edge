@@ -153,14 +153,14 @@
       }).join("") + "</div>";
     } else if (sfTab === "bribe") {
       bodyHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + FACS.map(function (f) {
-        var dis = wait > 0 || g.b < cost;
+        var dis = wait > 0 || g.s < cost;
         var lbl = wait > 0 ? f[1] + " (" + wait + " дн.)" : f[1] + " (-" + (cost * 10) + " млн)";
         return '<button type="button" class="s-btn" style="text-align:center;font-size:11.5px" data-bf="' + f[0] + '"' + (dis ? " disabled" : "") + ">" + lbl + "</button>";
       }).join("") + "</div>";
     } else {
       bodyHtml = '<div class="sf-scroll">' + LAWS.map(function (lw) {
         var done = o.laws.indexOf(lw.id) !== -1;
-        return '<div class="sf-item"><div class="sf-pic">ЗАКОН</div><div><b>' + lw.n + (done ? " ✓" : "") + "</b><small>" + lw.info + '</small><button type="button" class="s-btn" style="padding:6px 10px;font-size:11px" data-lw="' + lw.id + '"' + (done || g.b < lw.cost ? " disabled" : "") + ">" + (done ? "Ухвалено" : "Провести закон") + "</button></div></div>";
+        return '<div class="sf-item"><div class="sf-pic">ЗАКОН</div><div><b>' + lw.n + (done ? " ✓" : "") + "</b><small>" + lw.info + '</small><button type="button" class="s-btn" style="padding:6px 10px;font-size:11px" data-lw="' + lw.id + '"' + (done || g.s < lw.cost ? " disabled" : "") + ">" + (done ? "Ухвалено" : "Провести закон") + "</button></div></div>";
       }).join("") + "</div>";
     }
     box.innerHTML =
@@ -181,20 +181,20 @@
     box.querySelectorAll("[data-sh]").forEach(function (b) {
       b.onclick = function () {
         var it = SHOP.find(function (x) { return x.id === b.dataset.sh; });
-        if (it) { pending = { title: it.n, info: it.info, run: function () { g.s -= it.cost; o.owned.push(it.id); applyEff(g, it.eff); saveG(g); saveO(o); applyState(); } }; openSafe(); }
+        if (it) { pending = { title: it.n, info: it.info, run: function () { if (g.s < it.cost) return; g.s -= it.cost; o.owned.push(it.id); applyEff(g, it.eff); saveG(g); saveO(o); applyState(); } }; openSafe(); }
       };
     });
     box.querySelectorAll("[data-bf]").forEach(function (b) {
       b.onclick = function () {
         var fk = b.dataset.bf, fn = (FACS.find(function (x) { return x[0] === fk; }) || [fk, fk])[1];
-        pending = { title: "Підкуп: " + fn, info: "Казна -" + (cost * 10) + " млн · ▲16 на 1 хід (перезарядка 10 дн.)", run: function () { g.b -= cost; g.fac[fk] = clamp(g.fac[fk] + 16); o.bribes += 1; o.lastBribe = g.m; o.temp = { k: fk, val: 16, day: g.m }; saveG(g); saveO(o); applyState(); } };
+        pending = { title: "Підкуп: " + fn, info: "Сейф -" + (cost * 10) + " млн · ▲16 на 1 хід (перезарядка 10 дн.)", run: function () { if (g.s < cost) return; g.s -= cost; g.fac[fk] = clamp(g.fac[fk] + 16); o.bribes += 1; o.lastBribe = g.m; o.temp = { k: fk, val: 16, day: g.m }; saveG(g); saveO(o); applyState(); } };
         openSafe();
       };
     });
     box.querySelectorAll("[data-lw]").forEach(function (b) {
       b.onclick = function () {
         var lw = LAWS.find(function (x) { return x.id === b.dataset.lw; });
-        if (lw) { pending = { title: "Закон: " + lw.n, info: lw.info, run: function () { g.b -= lw.cost; o.laws.push(lw.id); applyEff(g, lw.eff); saveG(g); saveO(o); applyState(); } }; openSafe(); }
+        if (lw) { pending = { title: "Закон: " + lw.n, info: lw.info, run: function () { if (g.s < lw.cost) return; g.s -= lw.cost; o.laws.push(lw.id); applyEff(g, lw.eff); saveG(g); saveO(o); applyState(); } }; openSafe(); }
       };
     });
     document.getElementById("oClose").onclick = function () { sh.hidden = true; };
