@@ -10,7 +10,7 @@
   }
 
   function stripSuffix(txt) {
-    return (txt || "").replace(/\s*\([^)]*\)\s*$/g, "").trim();
+    return (txt || "").replace(/\s*\x28[^\x29]*\x29\s*$/g, "").trim();
   }
 
   function syncHud() {

@@ -127,6 +127,7 @@
     document.querySelectorAll(".meter").forEach(function (el) { el.classList.toggle("hit", Boolean(eff[el.dataset.k])); });
   }
   function commit(side) {
+  try { var _sv = JSON.parse(localStorage.getItem("dictator_save_v2") || "null"); if (_sv && !_sv.over && _sv.m === st.m) { st.b = _sv.b; st.s = _sv.s; if (_sv.fac) Object.assign(st.fac, _sv.fac); if (_sv.cur) st.cur = _sv.cur; } } catch (_e) {}
     if (busy || st.over || !st.cur) return;
     busy = true;
     tone(side === "yes" ? 390 : 210, 0.11);

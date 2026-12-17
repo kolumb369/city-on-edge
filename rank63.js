@@ -2,7 +2,7 @@
   var SKEY = "dictator_save_v2";
   var BKEY = "ua_rate_boost_v1";
   var OKEY = "ua_office_v57";
-  var PKEY = "ua_rank_profile_v3";
+  var PKEY = "ua_rank_profile_v4";
   var ONLINE_URL = "";
   var ONLINE_KEY = "";
   var LEAGUES = [
@@ -25,36 +25,30 @@
     flame: '<path d="M12 3c2 3.5 6 6 6 10.5a6 6 0 0 1-12 0C6 10 8.5 7.5 10 6c0 2 1 3 2 3 0-2 .2-4 0-6z"/>'
   };
   var BADGES = [
-    { id: "d5", svg: "star", name: "Склав присягу", need: 5, rule: "5 днів на посаді", test: function (s) { return s.m >= 5; } },
-    { id: "d15", svg: "star", name: "Перші два тижні", need: 15, rule: "15 днів на посаді", test: function (s) { return s.m >= 15; } },
-    { id: "d30", svg: "shield", name: "Перший місяць", need: 30, rule: "30 днів на посаді", test: function (s) { return s.m >= 30; } },
-    { id: "d50", svg: "flame", name: "Пів сотні криз", need: 50, rule: "50 днів на посаді", test: function (s) { return s.m >= 50; } },
-    { id: "d100", svg: "crown", name: "100 днів президента", need: 100, rule: "100 днів на посаді", test: function (s) { return s.m >= 100; } },
-    { id: "d200", svg: "crown", name: "200 днів стійкості", need: 200, rule: "200 днів на посаді", test: function (s) { return s.m >= 200; } },
-    { id: "d365", svg: "crown", name: "Рік на посаді", need: 365, rule: "365 днів (повний рік)", test: function (s) { return s.m >= 365; } },
-    { id: "iron", svg: "shield", name: "Залізний тил", need: 8, rule: "8+ дн., Армія ≥ 65", test: function (s) { return s.m >= 8 && s.fac.army >= 65; } },
-    { id: "law2", svg: "scroll", name: "Реформатор", need: 6, rule: "6+ дн., 2+ закони", test: function (s, o) { return s.m >= 6 && (o.laws || []).length >= 2; } },
-    { id: "law6", svg: "scroll", name: "Архітектор законів", need: 12, rule: "12+ дн., 6+ законів", test: function (s, o) { return s.m >= 12 && (o.laws || []).length >= 6; } },
-    { id: "civ", svg: "scale", name: "Народна довіра", need: 10, rule: "10+ дн., Громада ≥ 70", test: function (s) { return s.m >= 10 && s.fac.civ >= 70; } },
-    { id: "biz", svg: "chart", name: "Рушій економіки", need: 10, rule: "10+ дн., Бізнес ≥ 70", test: function (s) { return s.m >= 10 && s.fac.biz >= 70; } },
-    { id: "safe", svg: "vault", name: "Тіньовий скарбник", need: 6, rule: "6+ дн., Сейф ≥ 200 млн", test: function (s) { return s.m >= 6 && s.s >= 20; } },
-    { id: "lux", svg: "house", name: "Колекціонер маєтків", need: 6, rule: "6+ дн., покупка із сейфа", test: function (s, o) { return s.m >= 6 && (o.owned || []).length >= 1; } }
+    { id: "d5", svg: "star", name: "Склав присягу", rule: "Протриматися 5 днів", prog: function (s) { return [Math.min(s.m, 5), 5]; } },
+    { id: "d15", svg: "star", name: "Перші два тижні", rule: "Протриматися 15 днів", prog: function (s) { return [Math.min(s.m, 15), 15]; } },
+    { id: "d30", svg: "shield", name: "Перший місяць", rule: "Протриматися 30 днів", prog: function (s) { return [Math.min(s.m, 30), 30]; } },
+    { id: "d50", svg: "flame", name: "Пів сотні криз", rule: "Протриматися 50 днів", prog: function (s) { return [Math.min(s.m, 50), 50]; } },
+    { id: "d100", svg: "crown", name: "100 днів президента", rule: "Протриматися 100 днів", prog: function (s) { return [Math.min(s.m, 100), 100]; } },
+    { id: "d200", svg: "crown", name: "200 днів стійкості", rule: "Протриматися 200 днів", prog: function (s) { return [Math.min(s.m, 200), 200]; } },
+    { id: "d365", svg: "crown", name: "Рік на посаді", rule: "Протриматися 365 днів", prog: function (s) { return [Math.min(s.m, 365), 365]; } },
+    { id: "iron", svg: "shield", name: "Залізний тил", rule: "Підняти Армію до 80", prog: function (s) { return [Math.min(s.fac.army || 0, 80), 80]; } },
+    { id: "law3", svg: "scroll", name: "Реформатор", rule: "Ухвалити 3 закони із сейфа", prog: function (s, o) { var n = (o.laws || []).length; return [Math.min(n, 3), 3]; } },
+    { id: "law8", svg: "scroll", name: "Архітектор законів", rule: "Ухвалити 8 законів із сейфа", prog: function (s, o) { var n = (o.laws || []).length; return [Math.min(n, 8), 8]; } },
+    { id: "civ", svg: "scale", name: "Народна довіра", rule: "Підняти Громаду до 82", prog: function (s) { return [Math.min(s.fac.civ || 0, 82), 82]; } },
+    { id: "biz", svg: "chart", name: "Рушій економіки", rule: "Підняти Бізнес до 82", prog: function (s) { return [Math.min(s.fac.biz || 0, 82), 82]; } },
+    { id: "safe", svg: "vault", name: "Тіньовий скарбник", rule: "Накопичити 500 млн у сейфі", prog: function (s) { return [Math.min((s.s || 0) * 10, 500), 500]; } },
+    { id: "lux", svg: "house", name: "Колекціонер маєтків", rule: "Купити 3 речі із сейфа", prog: function (s, o) { var n = (o.owned || []).length; return [Math.min(n, 3), 3]; } }
   ];
   function svgTag(key, size, got) {
     var col = got ? "#f7df99" : "#8e877a";
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[key] || ICONS.star) + "</svg>";
   }
-  function loadJ(k, fb) {
-    try { return JSON.parse(localStorage.getItem(k) || "null") || fb; } catch (e) { return fb; }
-  }
-  function saveJ(k, v) {
-    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
-  }
+  function loadJ(k, fb) { try { return JSON.parse(localStorage.getItem(k) || "null") || fb; } catch (e) { return fb; } }
+  function saveJ(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function calcRate(st, boost, office) {
     if (!st || !st.fac) return 52;
-    var f = st.fac;
-    var avg = (f.police + f.biz + f.civ + f.opp + f.army + f.mafia) / 6;
-    var lux = 0;
+    var f = st.fac, avg = (f.police + f.biz + f.civ + f.opp + f.army + f.mafia) / 6, lux = 0;
     (office.owned || []).forEach(function (id) { lux += LUX[id] || 0; });
     return Math.max(0, Math.min(100, Math.round(avg + (boost.b || 0) + lux)));
   }
@@ -68,14 +62,7 @@
     var el = document.createElement("div");
     el.id = "bdgPop";
     el.className = "bdg-pop";
-    el.innerHTML =
-      '<div class="bdg-card">' +
-        '<div class="bdg-medal">' + svgTag(b.svg, 34, true) + "</div>" +
-        '<div style="font-size:11px;letter-spacing:.16em;color:#d8b45a;font-weight:800">НОВА ВІДЗНАКА</div>' +
-        '<h2 style="margin:6px 0 4px">' + b.name + "</h2>" +
-        '<div style="font-size:12px;color:#cfc7b8;margin-bottom:14px">' + b.rule + "</div>" +
-        '<button type="button" class="s-btn close" id="bdgCont">ПРОДОВЖИТИ ГРУ</button>' +
-      "</div>";
+    el.innerHTML = '<div class="bdg-card"><div class="bdg-medal">' + svgTag(b.svg, 34, true) + '</div><div style="font-size:11px;letter-spacing:.16em;color:#d8b45a;font-weight:800">НОВА ВІДЗНАКА</div><h2 style="margin:6px 0 4px">' + b.name + '</h2><div style="font-size:12px;color:#cfc7b8;margin-bottom:14px">' + b.rule + '</div><button type="button" class="s-btn close" id="bdgCont">ПРОДОВЖИТИ ГРУ</button></div>';
     document.body.appendChild(el);
     document.getElementById("bdgCont").onclick = function (e) { e.stopPropagation(); el.remove(); };
   }
@@ -92,9 +79,10 @@
     var left = Math.max(0, (boost.cd || 0) - st.m), can = st.b >= 6 && left === 0;
     sh.hidden = false;
     var bHtml = BADGES.map(function (b) {
-      var got = (prof.unlocked || []).indexOf(b.id) !== -1;
+      var pr = b.prog(st, office);
+      var got = (prof.unlocked || []).indexOf(b.id) !== -1 || pr[0] >= pr[1];
       var ico = '<span style="width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;border:1px solid ' + (got ? "#f4df9b" : "rgba(255,255,255,0.16)") + ';background:' + (got ? "rgba(216,180,90,0.2)" : "rgba(255,255,255,0.04)") + '">' + svgTag(b.svg, 16, got) + "</span>";
-      return '<div class="bdg-row' + (got ? " got" : "") + '"><div style="display:flex;align-items:center;gap:8px">' + ico + "<div><b>" + b.name + '</b><br><small style="color:#bfb6a6">' + b.rule + "</small></div></div><span>" + (got ? "✓" : Math.min(st.m, b.need) + "/" + b.need) + "</span></div>";
+      return '<div class="bdg-row' + (got ? " got" : "") + '"><div style="display:flex;align-items:center;gap:8px">' + ico + "<div><b>" + b.name + '</b><br><small style="color:#bfb6a6">' + b.rule + "</small></div></div><span>" + (got ? "✓" : pr[0] + "/" + pr[1]) + "</span></div>";
     }).join("");
     box.innerHTML =
       '<h2 style="color:' + lg.color + '">' + lg.name.toUpperCase() + " · " + r + "%</h2>" +
@@ -123,7 +111,8 @@
     prof.unlocked = prof.unlocked || [];
     if (!st.over) {
       for (var i = 0; i < BADGES.length; i++) {
-        if (prof.unlocked.indexOf(BADGES[i].id) === -1 && BADGES[i].test(st, office)) {
+        var pr = BADGES[i].prog(st, office);
+        if (prof.unlocked.indexOf(BADGES[i].id) === -1 && pr[0] >= pr[1]) {
           prof.unlocked.push(BADGES[i].id); prof.active = BADGES[i].name; saveJ(PKEY, prof); showUnlock(BADGES[i]); break;
         }
       }
