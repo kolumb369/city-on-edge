@@ -1,0 +1,19 @@
+#hudNums > span,
+#ratePill,
+#officeBtn,
+#activeCard .line,
+#activeCard .voice-line,
+.ring > b {
+  font-variant-numeric: tabular-nums;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+#activeCard .art {
+  background-color: #12111a;
+  transform: translateZ(0);
+  will-change: background-image;
+}
+.fx-layer {
+  animation: none !important;
+  opacity: 0.34 !important;
+}
