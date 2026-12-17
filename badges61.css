@@ -1,0 +1,66 @@
+.bdg-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 40%, rgba(216, 180, 90, 0.28), rgba(7, 7, 11, 0.95) 72%);
+}
+.bdg-card {
+  width: 100%;
+  max-width: 340px;
+  padding: 24px 18px 20px;
+  border-radius: 20px;
+  background: linear-gradient(170deg, #211d2d, #111018);
+  border: 1px solid rgba(216, 180, 90, 0.65);
+  text-align: center;
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.78);
+}
+.bdg-medal {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(247, 223, 153, 0.26), rgba(216, 180, 90, 0.08));
+  border: 2px solid #f4df9b;
+  font-size: 13px;
+  font-weight: 900;
+  color: #f7df99;
+}
+.bdg-list {
+  display: grid;
+  gap: 5px;
+  max-height: 28vh;
+  overflow-y: auto;
+  margin-top: 6px;
+}
+.bdg-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 11px;
+}
+.bdg-row.got {
+  border: 1px solid rgba(216, 180, 90, 0.52);
+  background: rgba(216, 180, 90, 0.12);
+}
+.lb-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.lb-row.me {
+  border: 1px solid #f4df9b;
+  color: #f7df99;
+  font-weight: 800;
+}
