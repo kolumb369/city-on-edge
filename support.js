@@ -1,5 +1,5 @@
 (function () {
-  var DONATE_URL = ["https:/", "send.monobank.ua", "jar", "ТВІЙ_КОД_БАНКИ"].join("/");
+  var DONATE_URL = ["https:/", "send.monobank.ua", "jar", "4ZQ1qPJHx5"].join("/");
 
   function openSupport() {
     var w = window.open(DONATE_URL, "_blank", "noopener");
