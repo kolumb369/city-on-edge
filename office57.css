@@ -1,0 +1,66 @@
+.sf-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin: 4px 0 8px;
+}
+.sf-tab {
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cfc7b8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.sf-tab.on {
+  background: rgba(216, 180, 90, 0.24);
+  border-color: #f4df9b;
+  color: #f7df99;
+}
+.sf-xfer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.sf-item {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 9px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(216, 180, 90, 0.22);
+}
+.sf-pic {
+  width: 58px;
+  height: 58px;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #272336, #14131c) center / cover no-repeat;
+  border: 1px solid rgba(216, 180, 90, 0.42);
+  display: grid;
+  place-items: center;
+  color: #f7df99;
+  font-size: 10px;
+  font-weight: 900;
+}
+.sf-item b { font-size: 12.5px; color: #f7f2e8; }
+.sf-item small { display: block; font-size: 10.5px; color: #bfb6a6; margin: 2px 0 5px; }
+.sf-confirm {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(216, 180, 90, 0.14);
+  border: 1px solid rgba(216, 180, 90, 0.65);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.sf-scroll {
+  display: grid;
+  gap: 6px;
+  max-height: 48vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}

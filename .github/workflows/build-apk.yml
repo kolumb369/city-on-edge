@@ -18,7 +18,7 @@ jobs:
       - name: Prepare web bundle
         run: |
           mkdir -p www
-          cp index.html app.css app.js events.json tutorial.css tutorial.js dossier.css dossier.js alertfx.css alertfx.js livefeed.css cardfx.css cardfx.js artswap.js money.js hudbox.css clean34.css rating.js office56.js support.js www/
+          cp index.html app.css app.js events.json tutorial.css tutorial.js dossier.css dossier.js alertfx.css alertfx.js livefeed.css cardfx.css cardfx.js artswap.js money.js hudbox.css clean34.css rating.js office57.css office57.js support.js www/
           cp -r assets www/assets
       - name: Build debug APK with Capacitor
         run: |
