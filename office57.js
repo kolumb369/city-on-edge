@@ -1,4 +1,15 @@
 (function () {
+  var SF_SVG = {
+    watch: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f7df99" stroke-width="1.8"><circle cx="12" cy="12" r="6"/><path d="M12 9v3l2 1.5M9.5 3h5M9.5 21h5"/></svg>',
+    cars: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f7df99" stroke-width="1.8"><path d="M3 14l2-5h14l2 5v4h-2v-2H5v2H3v-4z"/><circle cx="7.5" cy="14.5" r="1.2"/><circle cx="16.5" cy="14.5" r="1.2"/></svg>',
+    guard: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f7df99" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/></svg>',
+    media: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f7df99" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M10 10l5 2-5 2v-4z"/></svg>',
+    yacht: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f7df99" stroke-width="1.8"><path d="M3 16l2 3h14l2-3H3zm9-11v11m0-11l6 8h-6"/></svg>',
+    mezhy: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f7df99" stroke-width="1.8"><path d="M3 11l9-7 9 7v9H3v-9zm6 9v-6h6v6"/></svg>',
+    jet: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f7df99" stroke-width="1.8"><path d="M3 15l18-6-5 11-3-5-10 0z"/></svg>',
+    villa: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f7df99" stroke-width="1.8"><path d="M4 12l8-6 8 6v8H4v-8zm10 8v-5h4v5"/></svg>',
+    law: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f7df99" stroke-width="1.8"><path d="M6 4h11a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 4h6m-6 4h6m-6 4h4"/></svg>'
+  };
   var SKEY = "dictator_save_v2";
   var OKEY = "ua_office_v57";
   var BKEY = "ua_rate_boost_v1";
@@ -160,7 +171,7 @@
     } else {
       bodyHtml = '<div class="sf-scroll">' + LAWS.map(function (lw) {
         var done = o.laws.indexOf(lw.id) !== -1;
-        return '<div class="sf-item"><div class="sf-pic">ЗАКОН</div><div><b>' + lw.n + (done ? " ✓" : "") + "</b><small>" + lw.info + '</small><button type="button" class="s-btn" style="padding:6px 10px;font-size:11px" data-lw="' + lw.id + '"' + (done || g.s < lw.cost ? " disabled" : "") + ">" + (done ? "Ухвалено" : "Провести закон") + "</button></div></div>";
+        return '<div class="sf-item"><div class="sf-pic">' + SF_SVG.law + '</div><div><b>' + lw.n + (done ? " ✓" : "") + "</b><small>" + lw.info + '</small><button type="button" class="s-btn" style="padding:6px 10px;font-size:11px" data-lw="' + lw.id + '"' + (done || g.s < lw.cost ? " disabled" : "") + ">" + (done ? "Ухвалено" : "Провести закон") + "</button></div></div>";
       }).join("") + "</div>";
     }
     box.innerHTML =
